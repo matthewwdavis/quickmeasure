@@ -44,14 +44,75 @@ after.state.ref = 3;
 const hand = after.fn({ stick: [{ x: 0, y: 1040, e: 0 }, { x: 0, y: 440, e: 0 }] }, { pts: [{ x: 10, y: 1040, e: 0 }, { x: 10, y: -40, e: 0 }] });
 assert.ok(Math.abs(hand.h - 5.4) < 1e-12, `hand-worked case gave ${hand.h}`);
 
-// 2. The example drawing inside the page is the same as examples/example_tree.svg
+// 2. Height units: the helpers are pulled out of the page in the same way, with numbers written the US way so results don't depend on the computer
+const constant = name => {
+  const m = app.match(new RegExp(`(?<=\\n)const ${name} = (?:[^\\n]*|\\{[\\s\\S]*?\\n\\});\\n`));
+  assert.ok(m, `couldn't find const ${name}`);
+  return m[0];
+};
+const units = new Function(`const FT = ${app.match(/\bFT = ([\d.]+)/)[1]};
+  const fmt = (n, d = 1) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  ${["UNITS", "HEIGHT_UNITS", "num", "heightText", "heightUnitOr"].map(constant).join("\n")}
+  ${["heightDecimals", "heightParts", "errText", "heightCells"].map(n => extract(app, n)).join("\n")}
+  return { UNITS, HEIGHT_UNITS, heightDecimals, heightText, errText, heightCells, heightUnitOr };`)();
+assert.deepEqual(units.UNITS, { m: 1, cm: 0.01, mm: 0.001, in: 0.0254, ft: 0.3048, yd: 0.9144 });
+
+// Each menu offers exactly the units the code knows
+const menu = id => [...app.match(new RegExp(`<select id="${id}"[\\s\\S]*?</select>`))[0].matchAll(/value="([^"]+)"/g)].map(m => m[1]);
+assert.deepEqual(menu("refUnit"), Object.keys(units.UNITS));
+assert.deepEqual(menu("heightUnit"), Object.keys(units.HEIGHT_UNITS));
+
+// What a height and its ± (both in metres) look like in each unit
+const IN = 0.0254;
+for (const [h, err, unit, height, error] of [
+  [0.234, 0.004, "cm", "23.4 cm", "0.4 cm"],
+  [0.234, 0.004, "mm", "234 mm", "4 mm"],
+  [0.234, 0.004, "m", "0.234 m", "0.004 m"],
+  [0.234, 0.004, "in", "9.2 in", "0.16 in"],
+  [0.234, 0.0004, "cm", "23.40 cm", "0.04 cm"],
+  [0.234, 0.0000001, "cm", "23.40 cm", null],            // never finer than about 0.1 mm
+  [6.02, 0.08, "m", "6.0 m", "0.08 m"],
+  [6.02, 0.05, "m", "6.02 m", "0.05 m"],
+  [6.02, 0.9, "m", "6.0 m", "0.9 m"],                    // metres always have one decimal
+  [6.02, 0.08, "ft", "19.8 ft", "0.3 ft"],
+  [6.02, 0.08, "yd", "6.6 yd", "0.09 yd"],
+  [6.02, 0.13, "cm", "602 cm", "13 cm"],
+  [0, 0, "m", "0.0 m", "0 m"],
+  [67.2 * IN, 0.2 * IN, "ftin", "5 ft 7.2 in", "0.2 in"],
+  [71.96 * IN, 0.2 * IN, "ftin", "6 ft 0.0 in", "0.2 in"], // 5 ft 11.96 in: the inches carry over
+  [71.96 * IN, 0.02 * IN, "ftin", "5 ft 11.96 in", "0.02 in"],
+  [11.96 * IN, 0.2 * IN, "ftin", "1 ft 0.0 in", "0.2 in"],
+  [9.21 * IN, 0.2 * IN, "ftin", "9.2 in", "0.2 in"],
+]) {
+  assert.equal(units.heightText(h, err, unit), height, `${h} m ± ${err} m in ${unit}`);
+  if (error) assert.equal(units.errText(err, unit), error, `± ${err} m in ${unit}`);
+}
+for (let i = 0; i < 20000; i++) {
+  const s = units.heightText(rand() * 10, 10 ** (-4 * rand()), "ftin");
+  assert.ok(!/ 12(\.0*)? in$/.test(s), `inches weren't carried over: ${s}`);
+}
+
+// CSV cells for a small plant: Height_m, Height_ft, Error_m, Height, Error, Height_unit
+const plant = { h: 0.23412, err: 0.00391 };
+assert.deepEqual(units.heightCells(plant, "cm"), ["0.2341", "0.768", "0.0039", "23.41", "0.39", "cm"]);
+assert.deepEqual(units.heightCells(plant, "ftin"), ["0.2341", "0.768", "0.0039", "0.768", "0.013", "ft"]);
+assert.deepEqual(units.heightCells({ h: 1234.5, err: 0.0000001 }, "mm"), ["1234.5000", "4050.197", "0.0000", "1234500.0", "0.0", "mm"]);
+assert.match(app, /"Height_m", "Height_ft", "Error_m", "Height", "Error", "Height_unit", "Status"/);
+
+// Units missing from older files, or unknown, fall back to metres
+for (const u of [undefined, null, "", "furlong", "toString", 3]) assert.equal(units.heightUnitOr(u), "m");
+assert.equal(units.heightUnitOr("ftin"), "ftin");
+
+// 3. The example drawing inside the page is the same as examples/example_tree.svg
 const svg = readFileSync("examples/example_tree.svg", "utf8").replace(/\n$/, "");
 const inPage = app.match(/const EXAMPLE_SVG = `([\s\S]*?)`;/)[1];
 assert.equal(inPage, svg, "the example drawing in index.html is out of date: run python3 tools/embed_assets.py");
 
-// 3. The version is the same in the app and in CITATION.cff
+// 4. The version is the same in the app and in CITATION.cff. Between releases the app can be ahead: CITATION.cff then still
+//    describes the last release, and CHANGELOG.md must list the app's version as unreleased.
 const version = app.match(/const VERSION = "([^"]+)"/)[1];
 const cff = readFileSync("CITATION.cff", "utf8").match(/^version: "?([^"\n]+)"?$/m)[1];
-assert.equal(cff, version, "CITATION.cff and index.html give different versions");
+const unreleased = readFileSync("CHANGELOG.md", "utf8").includes(`## ${version} (unreleased)\n`);
+if (!unreleased) assert.equal(cff, version, "CITATION.cff and index.html give different versions");
 
-console.log(`ok: ${checked} heights identical to the 2026-10-05 version; example drawing and version (${version}) in step`);
+console.log(`ok: ${checked} heights identical to the 2026-10-05 version; height units and CSV cells as expected; example drawing in step; version ${version}${unreleased ? ` (unreleased; CITATION.cff has ${cff})` : " in step"}`);

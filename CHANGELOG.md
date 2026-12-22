@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 (unreleased)
+
+For small plants as well as trees: heights can be shown in other units, with finer readings. Heights are worked out exactly as before, and always kept in metres.
+
+- **Heights in** sets the unit heights are shown in: m, cm, mm, in, ft, yd, or feet and inches together. It is separate from the reference mark's unit, can be changed at any time, and is remembered in the browser and in session files. Lists and session files from 1.0.0 open in metres.
+- The reference mark can also be entered in mm, in or yd.
+- The number of decimals follows the ±, so a small plant reads 23.4 cm rather than 0.2 m. The ± has one or two figures, in the same unit.
+- The smaller line under the height gives feet or inches beside a metric height, and metres or centimetres beside the others.
+- CSV: three new columns after `Error_m`: `Height`, `Error` and `Height_unit`, in the chosen unit (decimal feet for feet and inches). `Height_m`, `Height_ft` and `Error_m` stay where they were, with more decimals (4, 3 and 4).
+- "Changed since it was saved" now notices any change in the height. It used to ignore changes under 5 mm.
+- While a unit menu is selected, keys such as the arrows and F change the menu only, not the photo.
+
 ## 1.0.0 (2026-11-23)
 
 Archived on Zenodo: https://doi.org/10.5281/zenodo.24467971

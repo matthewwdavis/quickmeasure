@@ -19,7 +19,7 @@ It is a single web page that runs entirely in your browser. Photos are never upl
 
 - **Use it online:** https://matthewwdavis.github.io/quickmeasure/
 - **Download it:** [quickmeasure.html](https://github.com/matthewwdavis/quickmeasure/releases/latest/download/quickmeasure.html) is the whole app in one file. Open it in any current browser (Chrome, Edge, Firefox or Safari), with or without an internet connection.
-- **From this repository:** `index.html` is the same file.
+- **From this repository:** `index.html` is the version the online page runs, which can be newer than the download (see [Versions](#versions)).
 
 To practise, click **Try an example** on the start screen. It loads a drawing of a tree 5.4 m tall with a stick marked at 3 m. The same drawing is in [`examples/example_tree.jpg`](examples/example_tree.jpg) if you want to try adding a photo yourself.
 
@@ -34,9 +34,9 @@ To practise, click **Try an example** on the start screen. It loads a drawing of
 ## Measuring
 
 1. **Add photos** (or drop them on the page). Sort them by file name or by the time taken, read from the photo's camera data.
-2. Set the **reference mark** to the length of the mark you'll click on the stick, in m, cm or ft.
+2. Set the **reference mark** to the length of the mark you'll click on the stick, in m, cm, mm, in, ft or yd.
 3. Click the **bottom of the stick**, where it meets the ground, then the **reference mark**.
-4. Click the **base of the tree** at ground level, then its **very top**. The height appears straight away.
+4. Click the **base of the tree** at ground level, then its **very top**. The height appears straight away. **Heights in** sets the unit it's shown in: m, cm, mm, in, ft, yd, or feet and inches together. It doesn't have to match the reference mark's unit, and you can change it at any time without measuring again.
 5. Zoom in (scroll, pinch, or **+**) and drag any point to fine-tune it. A magnifier and a level guide line follow the point.
 6. Fill in **Tree**, **Block** and **Row** and click **Save and add tree** (another tree in the same photo) or **Save and next photo**. Trees that are gone can be recorded with **Record as dead or removed**.
 7. When you're done, **Download CSV** or **Copy for spreadsheet**, and **Save session** to keep every point you placed.
@@ -53,13 +53,15 @@ The stick and the tree are taken to stand at the same distance from the camera, 
 height = (tree length in pixels / stick length in pixels) × reference mark
 ```
 
-Each length is the straight-line distance between its two points, in the photo's own pixels, so it doesn't depend on how far you've zoomed in. The reference mark is converted to metres first (1 ft = 0.3048 m).
+Each length is the straight-line distance between its two points, in the photo's own pixels, so it doesn't depend on how far you've zoomed in. The reference mark is converted to metres first (1 in = 0.0254 m, 1 ft = 0.3048 m, 1 yd = 0.9144 m). Heights are always worked out and kept in metres; **Heights in** only changes how they are shown and what the CSV's `Height` column holds.
 
 The **±** comes only from where the points were placed. Each point is given an uncertainty of `max(0.75, 1.5 / zoom)` photo pixels, where `zoom` is screen pixels per photo pixel when the point was placed or last moved, so zooming in before clicking makes it smaller. The two ends of each length combine in quadrature, and the stick's and tree's relative uncertainties combine the same way:
 
 ```
 ± = height × √[ (e₁² + e₂²) / stick² + (e₃² + e₄²) / tree² ]
 ```
+
+The number of decimals follows the ±, so a height never looks more exact than the points allow: one decimal when the ± is between 0.05 and 0.5 of the unit, two when it is between 0.005 and 0.05, and so on. A small plant might read 23.4 cm (± 0.4 cm) and a tree 6.0 m (± 0.08 m). Heights in m, ft and yd always have at least one decimal, and the finest reading is about 0.1 mm (0.001 in). Zooming in before you place the points makes the ± smaller, and more decimals appear.
 
 The ± doesn't include errors from the setup: a stick nearer to or farther from the camera than the tree, a leaning stick or tree, a top hidden behind the crown, or lens distortion near the edges of the frame. See [Taking the photos](#taking-the-photos).
 
@@ -70,8 +72,10 @@ The ± doesn't include errors from the setup: a stick nearer to or farther from 
 | Column | What it holds |
 |---|---|
 | `Tree`, `Block`, `Row` | What you typed (`ID`, `Group`, `Row` in object mode) |
-| `Height_m`, `Height_ft` | The height, to 0.01 |
-| `Error_m` | The ± in metres |
+| `Height_m`, `Height_ft` | The height in metres (4 decimals) and in feet (3 decimals), whichever unit you chose |
+| `Error_m` | The ± in metres (4 decimals) |
+| `Height`, `Error` | The height and its ± in the unit chosen under **Heights in**. These keep more decimals than the screen shows, so round them to suit the ± |
+| `Height_unit` | That unit: `m`, `cm`, `mm`, `in`, `ft` or `yd`. For feet and inches it is `ft`, and `Height` is in decimal feet (5 ft 6 in is 5.500) |
 | `Status` | `measured`, or `dead_or_removed` (`missing_or_removed` in object mode) |
 | `Photo` | The photo's file name |
 | `Photo_taken`, `Photo_time_source` | When the photo was taken, as the camera's local time; `camera` if it came from the photo's camera data, `file_date` if from the file's date |
@@ -108,6 +112,7 @@ A methods sentence could read: *Tree heights were measured from photographs with
 
 ## Versions
 
+- **1.1.0** (not released yet): heights in m, cm, mm, in, ft, yd or feet and inches, with decimals that follow the ±. It is what the online page runs; the download above is still 1.0.0.
 - **1.0.0** (2026-11-23, [10.5281/zenodo.24467971](https://doi.org/10.5281/zenodo.24467971)): first public release. Heights are worked out exactly as in the 2026-10-05 version this tool grew out of, which is kept in [`tests/fixtures/`](tests/fixtures/). See [`CHANGELOG.md`](CHANGELOG.md) for what was added.
 
 ## For developers

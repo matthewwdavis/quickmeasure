@@ -7,7 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56' fill='none' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M26 5 12 27h7l-9 14h32l-9-14h7z' stroke='%230090AF'/%3E%3Cpath d='M26 41v10' stroke='%230090AF'/%3E%3Cpath d='M48 9v42M44 9h8M44 51h8' stroke='%23D2237C'/%3E%3C/svg%3E">
 <meta name="description" content="quickmeasure: measure tree heights (or any upright object) in photos against a reference stick. Runs entirely in the browser; photos never leave your computer.">
 <!--
-  quickmeasure v1.0.0, https://github.com/matthewwdavis/quickmeasure
+  quickmeasure v1.1.0, https://github.com/matthewwdavis/quickmeasure
   Code: MIT License. Fonts: Barlow and Barlow Condensed, SIL Open Font License 1.1 (see THIRD_PARTY_NOTICES.md).
   This one file is the whole app: it works offline, opened straight from disk.
 -->
@@ -117,7 +117,7 @@ ol.steps li.done .n{background:var(--c);color:var(--surface)}
 ol.steps li.active{color:var(--ink);font-weight:600}
 ol.steps li.active .n{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
 
-.readout{display:flex;align-items:baseline;gap:6px;border-left:4px solid var(--tree);padding-left:14px}
+.readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;border-left:4px solid var(--tree);padding-left:14px}
 .readout .val{font:600 68px/0.95 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .readout .unit{font:500 26px/1 var(--num);color:var(--muted)}
 .readsub{margin:10px 0 0;color:var(--muted);font-size:14px}
@@ -248,7 +248,10 @@ details ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px;d
         <select id="refUnit" aria-label="Unit of the reference mark">
           <option value="m">m</option>
           <option value="cm">cm</option>
+          <option value="mm">mm</option>
+          <option value="in">in</option>
           <option value="ft">ft</option>
+          <option value="yd">yd</option>
         </select>
       </div>
       <ol class="steps" id="stickSteps">
@@ -267,7 +270,19 @@ details ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px;d
         <li style="--c:var(--tree)"><span class="n">3</span><span>Base of the tree</span></li>
         <li style="--c:var(--tree)"><span class="n">4</span><span>Top of the tree</span></li>
       </ol>
-      <div class="readout"><span class="val" id="hval">–</span><span class="unit">m</span></div>
+      <div class="ref">
+        <label for="heightUnit">Heights in</label>
+        <select id="heightUnit">
+          <option value="m">m</option>
+          <option value="cm">cm</option>
+          <option value="mm">mm</option>
+          <option value="in">in</option>
+          <option value="ft">ft</option>
+          <option value="yd">yd</option>
+          <option value="ftin">ft + in</option>
+        </select>
+      </div>
+      <div class="readout" id="hval"><span class="val">–</span><span class="unit">m</span></div>
       <p class="readsub" id="hsub">Mark the stick and the tree to get a height.</p>
       <p class="warn" id="warn" hidden></p>
       <div class="save">
@@ -336,12 +351,20 @@ details ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px;d
 "use strict";
 const $ = s => document.querySelector(s);
 const cv = $("#cv"), ctx = cv.getContext("2d"), viewer = $("#viewer");
-const VERSION = "1.0.0", APP = "quickmeasure";
+const VERSION = "1.1.0", APP = "quickmeasure";
 const STORE = "quickmeasure.v1", FT = 3.28084, MAXS = 24;
-/* Length of one unit of the reference mark, in metres. Heights are always worked out in metres. */
-const UNITS = { m: 1, cm: 0.01, ft: 0.3048 };
-/* state.ref is the reference mark in metres (what the height is worked out from); refVal and refUnit are how it was entered. */
-const state = { photos: [], cur: -1, ref: 3, refVal: 3, refUnit: "m", mode: "tree", saved: [], marks: {}, last_name: "", last_block: "", last_row: "", draft: {}, sortBy: "name" };
+/* Length of one unit, in metres. Heights are always worked out in metres; the units are for the reference mark and for showing heights. */
+const UNITS = { m: 1, cm: 0.01, mm: 0.001, in: 0.0254, ft: 0.3048, yd: 0.9144 };
+/* Units heights can be shown in: the fewest and most decimals each one gets (the most is about 0.1 mm, or 0.001 in), and the unit shown beside it.
+   ftin is feet and inches together ("5 ft 7.2 in"); its decimals are those of the inches. */
+const HEIGHT_UNITS = {
+  m: { min: 1, max: 4, other: "ft" }, cm: { min: 0, max: 2, other: "in" }, mm: { min: 0, max: 1, other: "in" },
+  in: { min: 0, max: 3, other: "cm" }, ft: { min: 1, max: 3, other: "m" }, yd: { min: 1, max: 4, other: "m" },
+  ftin: { min: 0, max: 3, other: "m" }
+};
+/* state.ref is the reference mark in metres (what the height is worked out from); refVal and refUnit are how it was entered.
+   heightUnit is only how heights are shown and exported. */
+const state = { photos: [], cur: -1, ref: 3, refVal: 3, refUnit: "m", heightUnit: "m", mode: "tree", saved: [], marks: {}, last_name: "", last_block: "", last_row: "", draft: {}, sortBy: "name" };
 let dpr = window.devicePixelRatio || 1, hover = null, statusTimer = 0, persistTimer = 0;
 
 /* ---------- wording: trees, or any upright object ---------- */
@@ -379,6 +402,7 @@ function loadStore(){
     if(typeof d.ref === "number" && d.ref > 0) state.ref = d.ref;
     if(UNITS[d.refUnit] && typeof d.refVal === "number" && d.refVal > 0){ state.refUnit = d.refUnit; state.refVal = d.refVal; }
     else state.refVal = state.ref;
+    state.heightUnit = heightUnitOr(d.heightUnit);
     if(WORDS[d.mode]) state.mode = d.mode;
     if(d.marks && typeof d.marks === "object") state.marks = d.marks;
     if(typeof d.last_name === "string") state.last_name = d.last_name;
@@ -390,7 +414,7 @@ function loadStore(){
 function persist(){
   clearTimeout(persistTimer); persistTimer = 0;
   syncMarks();
-  try{ localStorage.setItem(STORE, JSON.stringify({ saved: state.saved, ref: state.ref, refVal: state.refVal, refUnit: state.refUnit, mode: state.mode, marks: state.marks, sortBy: state.sortBy, last_name: state.last_name, last_block: state.last_block, last_row: state.last_row })); }catch(e){}
+  try{ localStorage.setItem(STORE, JSON.stringify({ saved: state.saved, ref: state.ref, refVal: state.refVal, refUnit: state.refUnit, heightUnit: state.heightUnit, mode: state.mode, marks: state.marks, sortBy: state.sortBy, last_name: state.last_name, last_block: state.last_block, last_row: state.last_row })); }catch(e){}
 }
 /* Points change many times a second while dragging, so they are written out shortly after the last change. */
 function persistSoon(){ if(!persistTimer) persistTimer = setTimeout(persist, 400); }
@@ -433,11 +457,43 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const cur = () => state.photos[state.cur] || null;
 const tr = p => p ? p.trees[p.ti] : null;
 const fmt = (n, d = 1) => n.toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmtRef = () => String(+state.refVal.toFixed(3));
+/* Small marks keep four figures, so 1 cm doesn't turn into 0.011 yd. */
+const fmtRef = () => String(state.refVal < 1 ? +state.refVal.toPrecision(4) : +state.refVal.toFixed(3));
 /* The reference mark as entered, with its unit: "3 m", "300 cm", "10 ft" */
 const refLabel = () => `${fmtRef()} ${state.refUnit}`;
 function setRef(val, unit){
   state.refVal = val; state.refUnit = unit; state.ref = val * UNITS[unit];
+}
+
+/* ---------- height units: how heights are shown (h and err are always in metres) ---------- */
+/* A unit read from storage or a session file: metres if it's missing or not one we know. */
+const heightUnitOr = u => Object.keys(HEIGHT_UNITS).includes(u) ? u : "m";
+/* How many decimals a height gets. The last digit shown is the finest power of ten that is still at least a fifth of the ±, so
+   ± 0.4 cm gives 23.4 cm and ± 0.08 m gives 6.0 m: one decimal for a ± of 0.05 to 0.5, two for 0.005 to 0.05, and so on. */
+function heightDecimals(err, unit){
+  const u = HEIGHT_UNITS[unit], e = err / UNITS[unit === "ftin" ? "in" : unit];
+  if(!(e > 0)) return u.min;
+  return Math.max(u.min, Math.min(u.max, Math.floor(Math.log10(5 / e) + 1e-9)));
+}
+/* A height as [number, unit] pairs: one pair, or two for feet and inches (inches alone under a foot).
+   Inches are rounded before the feet are taken out, so 5 ft 11.96 in becomes 6 ft 0.0 in and never 5 ft 12.0 in. */
+function heightParts(h, err, unit){
+  const d = heightDecimals(err, unit);
+  if(unit !== "ftin") return [[fmt(h / UNITS[unit], d), unit]];
+  const inches = +(h / UNITS.in).toFixed(d), feet = Math.floor(inches / 12);
+  return feet ? [[fmt(feet, 0), "ft"], [fmt(inches - feet * 12, d), "in"]] : [[fmt(inches, d), "in"]];
+}
+const heightText = (h, err, unit) => heightParts(h, err, unit).map(p => p.join(" ")).join(" ");
+/* The ± to one figure, or two when it starts with a 1 (0.08, 0.4, 0.13), in the same unit (inches for feet and inches). */
+function errText(err, unit){
+  const u = unit === "ftin" ? "in" : unit, e = +(err / UNITS[u]).toPrecision(2);
+  if(!(e > 0)) return `0 ${u}`;
+  const p = Math.floor(Math.log10(e) + 1e-9);
+  return `${fmt(e, Math.max(0, (e / 10 ** p < 1.95 ? 1 : 0) - p))} ${u}`;
+}
+function setHeightUnit(u){
+  state.heightUnit = heightUnitOr(u); $("#heightUnit").value = state.heightUnit;
+  persist(); renderPanel(); renderSaved(); draw();
 }
 const short = (t, n = 18) => t.length > n ? t.slice(0, n - 1) + "…" : t;
 function css(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
@@ -647,7 +703,8 @@ function isDirty(p, t){
   if(!t.savedId) return false;
   const s = state.saved.find(x => x.id === t.savedId), m = measureTree(p, t);
   if(!s || !m) return true;
-  return Math.abs(s.h - m.h) > 0.005 || s.name !== treeField(p, t, "name") || (s.block || "") !== treeField(p, t, "block") || (s.row || "") !== treeField(p, t, "row");
+  /* One part in a million: far less than any real move of a point, far more than rounding in the arithmetic. */
+  return Math.abs(s.h - m.h) > 1e-6 * m.h || s.name !== treeField(p, t, "name") || (s.block || "") !== treeField(p, t, "block") || (s.row || "") !== treeField(p, t, "row");
 }
 
 /* ---------- canvas ---------- */
@@ -704,7 +761,7 @@ function drawTree(c, map, p, t, active, rubber){
   if(active && rubber && pts.length === 1 && p.stick.length === 2) line(c, pts[0], rubber, tree, true);
   if(m){
     const q = mid(pts[0], pts[1]);
-    const label = p.trees.length > 1 ? `${short(treeName(p, t), 14)}: ${fmt(m.h)} m` : `${fmt(m.h)} m`;
+    const ht = heightText(m.h, m.err, state.heightUnit), label = p.trees.length > 1 ? `${short(treeName(p, t), 14)}: ${ht}` : ht;
     pill(c, q.x + 18, q.y, label, tree);
   }
   pts.forEach((q, i) => marker(c, q.x, q.y, tree, active ? i + 3 : null, !active));
@@ -953,7 +1010,7 @@ function renderChips(p){
     b.title = treeName(p, t) + (dirty ? " (unsaved changes)" : t.savedId ? " (saved)" : "");
     b.innerHTML = "<i></i>";
     const nm = document.createElement("span"); nm.textContent = treeName(p, t); b.appendChild(nm);
-    if(m){ const h = document.createElement("b"); h.textContent = fmt(m.h); b.appendChild(h); }
+    if(m){ const h = document.createElement("b"); h.textContent = state.heightUnit === "ftin" ? heightText(m.h, m.err, "ftin") : heightParts(m.h, m.err, state.heightUnit)[0][0]; b.appendChild(h); }
     if(t.savedId && !dirty) b.insertAdjacentHTML("beforeend", CHECK);
     b.addEventListener("click", () => { p.ti = j; renderPanel(); draw(); });
     el.appendChild(b);
@@ -980,15 +1037,14 @@ function renderPanel(){
     const el = $(sel);
     if(document.activeElement !== el) el.value = treeField(p, t, key);
   });
-  const warn = $("#warn");
+  const warn = $("#warn"), hu = state.heightUnit;
+  $("#hval").innerHTML = (m ? heightParts(m.h, m.err, hu) : [["–", hu === "ftin" ? "ft" : hu]]).map(([n, u]) => `<span class="val">${n}</span><span class="unit">${u}</span>`).join(" ");
   if(m){
-    $("#hval").textContent = fmt(m.h);
-    let sub = `<b>${fmt(m.h * FT)} ft</b>, ± ${fmt(m.err, m.err < 0.1 ? 2 : 1)} m from point placement.`;
+    let sub = `<b>${heightText(m.h, m.err, HEIGHT_UNITS[hu].other)}</b>, ± ${errText(m.err, hu)} from point placement.`;
     if(m.err / m.h > 0.03) sub += " Zoom in and drag the points to tighten this.";
     if(isDirty(p, t)) sub += " Changed since it was saved.";
     $("#hsub").innerHTML = sub;
   }else{
-    $("#hval").textContent = "–";
     $("#hsub").textContent = p ? `Mark the stick and the ${w.thing} to get a height.` : "Add photos to start measuring.";
   }
   if(m && m.stickPx < 80){
@@ -1028,7 +1084,7 @@ function renderSaved(){
     });
     const h = document.createElement("div"); h.className = "h";
     if(s.dead) h.innerHTML = `<span class="dead">${w.deadText}</span><small>No height</small>`;
-    else h.innerHTML = `${fmt(s.h)} m<small>± ${fmt(s.err, s.err < 0.1 ? 2 : 1)} m, ${fmt(s.h * FT, 0)} ft</small>`;
+    else h.innerHTML = `${heightText(s.h, s.err, state.heightUnit)}<small>± ${errText(s.err, state.heightUnit)}, ${heightText(s.h, s.err, HEIGHT_UNITS[state.heightUnit].other)}</small>`;
     const acts = document.createElement("div"); acts.className = "acts";
     const ed = document.createElement("button"); ed.type = "button"; ed.className = "btn quiet"; ed.textContent = "Edit";
     ed.setAttribute("aria-label", `Edit ${s.name}`);
@@ -1073,7 +1129,7 @@ function editForm(li, s){
     l.appendChild(i); grid.appendChild(l); inputs[key] = i;
   });
   const info = document.createElement("p"); info.className = "edit-info";
-  info.textContent = s.dead ? `${w.deadText}, no height.` : `Height ${fmt(s.h)} m. To change the height, click the ${w.thing}'s name and adjust its points.`;
+  info.textContent = s.dead ? `${w.deadText}, no height.` : `Height ${heightText(s.h, s.err, state.heightUnit)}. To change the height, click the ${w.thing}'s name and adjust its points.`;
   const row = document.createElement("div"); row.className = "edit-btns";
   const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn primary"; ok.textContent = "Save changes";
   const no = document.createElement("button"); no.type = "button"; no.className = "btn"; no.textContent = "Cancel";
@@ -1108,7 +1164,7 @@ function saveTree(then){
   if(i >= 0) state.saved[i] = entry; else state.saved.push(entry);
   t.savedId = entry.id;
   persist(); renderSaved();
-  notify(`${i >= 0 ? "Updated" : "Saved"} ${t.name}: ${fmt(m.h)} m`);
+  notify(`${i >= 0 ? "Updated" : "Saved"} ${t.name}: ${heightText(m.h, m.err, state.heightUnit)}`);
   if(then === "add") addTree(p);
   else if(then === "next"){ const n = nextPending(); if(n >= 0){ select(n); return; } }
   renderStrip(); renderPanel(); draw();
@@ -1121,14 +1177,21 @@ function wallClock(ms){
   try{ return new Date(ms).toISOString().slice(0, 19).replace("T", " "); }catch(e){ return ""; }
 }
 const num = (v, d) => typeof v === "number" && isFinite(v) ? v.toFixed(d) : "";
+/* The six height columns of a saved row, as plain numbers: Height_m, Height_ft and Error_m always, then the height and ± in the
+   chosen unit (decimal feet for feet and inches), each to the most decimals that unit gets on screen. FT is kept for feet here so
+   exported feet match those from version 1.0.0. */
+function heightCells(s, unit){
+  const u = unit === "ftin" ? "ft" : unit, d = HEIGHT_UNITS[u].max, feet = num(s.h * FT, 3);
+  return [num(s.h, 4), feet, num(s.err, 4), u === "ft" ? feet : num(s.h / UNITS[u], d), num(s.err / UNITS[u], d), u];
+}
 function rows(){
   const w = W();
-  const out = [[w.idLabel, w.groupLabel, w.rowLabel, "Height_m", "Height_ft", "Error_m", "Status", "Photo", "Photo_taken", "Photo_time_source",
+  const out = [[w.idLabel, w.groupLabel, w.rowLabel, "Height_m", "Height_ft", "Error_m", "Height", "Error", "Height_unit", "Status", "Photo", "Photo_taken", "Photo_time_source",
     "Reference", "Reference_unit", "Reference_m", "Stick_px", w.csvPx, "Saved_at", "quickmeasure_version"]];
   state.saved.forEach(s => {
     const meas = !s.dead;
     out.push([s.name, s.block || "", s.row || "",
-      meas ? num(s.h, 2) : "", meas ? num(s.h * FT, 2) : "", meas ? num(s.err, 3) : "",
+      ...(meas ? heightCells(s, state.heightUnit) : ["", "", "", "", "", ""]),
       meas ? "measured" : w.deadStatus,
       s.photo || "", meas ? wallClock(s.taken) : "", meas && s.takenSrc ? (s.takenSrc === "exif" ? "camera" : "file_date") : "",
       meas ? (s.refVal != null ? +(+s.refVal).toFixed(4) : num(s.ref, 3)) : "", meas ? (s.refUnit || "m") : "", meas ? num(s.ref, 4) : "",
@@ -1159,7 +1222,7 @@ $("#dlBtn").addEventListener("click", () => {
 function sessionData(){
   syncMarks();
   return { app: APP, format: 1, version: VERSION, saved_at: new Date().toISOString(), mode: state.mode,
-    reference: { value: state.refVal, unit: state.refUnit, metres: state.ref },
+    reference: { value: state.refVal, unit: state.refUnit, metres: state.ref }, height_unit: state.heightUnit,
     note: "Points are in photo pixels from the top-left corner. e is the placement uncertainty of each point in pixels. Add the same photos again to see them.",
     saved: state.saved, photos: state.marks };
 }
@@ -1190,13 +1253,15 @@ function openSession(d){
   if(WORDS[d.mode]) state.mode = d.mode;
   const r = d.reference || {};
   if(UNITS[r.unit] && typeof r.value === "number" && r.value > 0) setRef(r.value, r.unit);
+  else if(typeof r.metres === "number" && r.metres > 0) setRef(r.metres, "m");
+  state.heightUnit = heightUnitOr(d.height_unit);
   state.photos.forEach(p => {
     const m = state.marks[photoKey(p)];
     if(m) applyMark(p, m);
     else { p.stick = []; p.trees = []; addTree(p); }
   });
   editingId = null;
-  $("#ref").value = fmtRef(); $("#refUnit").value = state.refUnit;
+  $("#ref").value = fmtRef(); $("#refUnit").value = state.refUnit; $("#heightUnit").value = state.heightUnit;
   persist();
   renderLabels(); renderSaved(); renderStrip(); renderPanel(); draw();
 }
@@ -1295,6 +1360,7 @@ $("#refUnit").addEventListener("change", e => {
   $("#ref").value = fmtRef();
   persist(); renderPanel(); draw();
 });
+$("#heightUnit").addEventListener("change", e => setHeightUnit(e.target.value));
 document.querySelectorAll("#modeSeg button").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
 /* ---------- example photo: a drawing of a tree 5.4 m tall with a stick marked every 0.5 m against its trunk (same as examples/example_tree.svg) ---------- */
@@ -1365,7 +1431,7 @@ async function loadExample(){
 }
 $("#tryExample").addEventListener("click", loadExample);
 window.addEventListener("keydown", e => {
-  if(e.target.closest && e.target.closest("input, textarea")){
+  if(e.target.closest && e.target.closest("input, textarea, select")){
     if(e.key === "Escape") e.target.blur();
     return;
   }
@@ -1388,6 +1454,7 @@ if(window.matchMedia){
 loadStore();
 $("#ref").value = fmtRef();
 $("#refUnit").value = state.refUnit;
+$("#heightUnit").value = state.heightUnit;
 $("#ver").textContent = "v" + VERSION;
 renderSort(); renderLabels();
 new ResizeObserver(resize).observe(viewer);
