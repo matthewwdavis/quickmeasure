@@ -37,14 +37,14 @@ To practise, click **Try an example** on the start screen. It loads a drawing of
 2. Set the **reference mark** to the length of the mark you'll click on the stick, in m, cm, mm, in, ft or yd.
 3. Click the **bottom of the stick**, where it meets the ground, then the **reference mark**.
 4. Click the **base of the tree** at ground level, then its **very top**. The height appears straight away. **Heights in** sets the unit it's shown in: m, cm, mm, in, ft, yd, or feet and inches together. It doesn't have to match the reference mark's unit, and you can change it at any time without measuring again.
-5. Zoom in (scroll, pinch, or **+**) and drag any point to fine-tune it. A magnifier and a level guide line follow the point. **Reset zoom** lights up once you've zoomed or moved the photo; click it to see the whole photo again.
+5. Zoom in (scroll, pinch, or **+**) and drag any point to fine-tune it. A magnifier and a level guide line follow the point. The box between **−** and **+** shows the zoom as a percent: click it and type one, or pick one from its list. Each photo opens showing the whole of it; press <kbd>T</kbd>, or pick the first line of the list, to set the last zoom you typed again, so every photo is measured at the same zoom. **Reset zoom** lights up once you've zoomed or moved the photo; click it to see the whole photo again.
 6. Fill in **Tree**, **Block** and **Row** and click **Save and add tree** (another tree in the same photo) or **Save and next photo**. Trees that are gone can be recorded with **Record as dead or removed**. **Edit categories** changes those boxes: rename any of them, remove Block or Row, or add your own, such as Genotype or Treatment. The name (Tree) always stays, but it can be renamed too.
 7. To measure a tree again, click **Remeasure** under its height or beside it in the saved list, then click its base and top. The stick, name and categories stay, and the saved height only changes when you save again. **Put the old points back** (or undo) cancels it.
 8. When you're done, **Download CSV** or **Copy for spreadsheet**, and **Save session** to keep every point you placed.
 
 **Measuring: Trees / Objects** switches the wording for things that aren't trees. In object mode the fields are ID, Group and Row; fields you've renamed or added keep your names in both.
 
-Keyboard: <kbd>Esc</kbd>, <kbd>Z</kbd> or <kbd>Backspace</kbd> undo the last point · <kbd>A</kbd> adds a tree · <kbd>F</kbd> or <kbd>0</kbd> resets the zoom · <kbd>+</kbd> / <kbd>-</kbd> zoom · <kbd>←</kbd> / <kbd>→</kbd> previous / next photo.
+Keyboard: <kbd>Esc</kbd>, <kbd>Z</kbd> or <kbd>Backspace</kbd> undo the last point · <kbd>A</kbd> adds a tree · <kbd>F</kbd> or <kbd>0</kbd> resets the zoom · <kbd>T</kbd> sets the last zoom you typed · <kbd>+</kbd> / <kbd>-</kbd> zoom · <kbd>←</kbd> / <kbd>→</kbd> previous / next photo.
 
 ## How the height is worked out
 
@@ -56,7 +56,7 @@ height = (tree length in pixels / stick length in pixels) × reference mark
 
 Each length is the straight-line distance between its two points, in the photo's own pixels, so it doesn't depend on how far you've zoomed in. The reference mark is converted to metres first (1 in = 0.0254 m, 1 ft = 0.3048 m, 1 yd = 0.9144 m). Heights are always worked out and kept in metres; **Heights in** only changes how they are shown and what the CSV's `Height` column holds.
 
-The **±** comes only from where the points were placed. Each point is given an uncertainty of `max(0.75, 1.5 / zoom)` photo pixels, where `zoom` is screen pixels per photo pixel when the point was placed or last moved, so zooming in before clicking makes it smaller. The two ends of each length combine in quadrature, and the stick's and tree's relative uncertainties combine the same way:
+The **±** comes only from where the points were placed. Each point is given an uncertainty of `max(0.75, 1.5 / zoom)` photo pixels, where `zoom` is screen pixels per photo pixel when the point was placed or last moved, so zooming in before clicking makes it smaller. The zoom box shows this same `zoom` as a percent: a point placed at 100% gets 1.5 photo pixels, at 150% 1.0, and at 200% or more the least, 0.75. Typing the same percent on each photo therefore gives every point the same uncertainty, whatever the size of the photo or the screen. (Screen pixels are counted the way browsers count them. A high-resolution screen, such as a Retina display, uses 2 or 3 of its own dots for each, which doesn't change the ±.) The two ends of each length combine in quadrature, and the stick's and tree's relative uncertainties combine the same way:
 
 ```
 ± = height × √[ (e₁² + e₂²) / stick² + (e₃² + e₄²) / tree² ]
@@ -113,7 +113,7 @@ A methods sentence could read: *Tree heights were measured from photographs with
 
 ## Versions
 
-- **1.1.0** (not released yet): heights in m, cm, mm, in, ft, yd or feet and inches, with decimals that follow the ±; categories you can rename, add and remove; **Remeasure**; and a **Reset zoom** button. It is what the online page runs; the download above is still 1.0.0.
+- **1.1.0** (not released yet): heights in m, cm, mm, in, ft, yd or feet and inches, with decimals that follow the ±; categories you can rename, add and remove; **Remeasure**; a box that shows the zoom as a percent and lets you type it; and a **Reset zoom** button. It is what the online page runs; the download above is still 1.0.0.
 - **1.0.0** (2026-11-23, [10.5281/zenodo.24467971](https://doi.org/10.5281/zenodo.24467971)): first public release. Heights are worked out exactly as in the 2026-10-05 version this tool grew out of, which is kept in [`tests/fixtures/`](tests/fixtures/). See [`CHANGELOG.md`](CHANGELOG.md) for what was added.
 
 ## For developers

@@ -16,6 +16,9 @@ For small plants as well as trees: heights can be shown in other units, with fin
 - With the categories left as they are, the CSV's columns are the same as before. Lists and session files without categories of their own open with Block and Row.
 - A saved sample no longer picks up the last Block or Row typed for another one after a dead or missing record.
 - **Reset zoom** replaces the **Fit** button. It lights up once the photo is zoomed or moved, and the 0 key does the same as F.
+- A **zoom box** between **−** and **+** shows the zoom as a percent. Click it to type one, or pick one from its list. 100% is one photo pixel per screen pixel, the same zoom the ± is worked out from, so the same percent on every photo gives each point the same uncertainty.
+- Photos still open showing the whole of them. The last zoom typed or picked is remembered in the browser: T, or the first line of the list, sets it again on any photo.
+- On narrow screens the toolbar's last two buttons read **Undo** and **Clear**, to make room for the zoom box.
 
 ## 1.0.0 (2026-11-23)
 

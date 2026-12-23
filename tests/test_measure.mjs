@@ -161,16 +161,33 @@ assert.equal(carry.treeField({}, {}, "cat_ab12"), "mut");
 assert.equal(carry.treeField({}, { savedId: "a1" }, "cat_ab12"), "");
 assert.equal(carry.treeField({}, { savedId: "a1", block: null }, "block"), "3");
 
-// 4. The example drawing inside the page is the same as examples/example_tree.svg
+// 4. The zoom box: what's typed, what's shown, the limits and the list
+const zoom = new Function(`const MAXS = ${app.match(/\bMAXS = ([\d.]+)/)[1]};
+  const fmt = (n, d = 1) => n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  ${["clamp", "clampZoom", "placeErr", "ZOOMS", "pctText", "parsePct", "zoomChoices"].map(n => n === "ZOOMS" ? `const ZOOMS = ${app.match(/\bZOOMS = (\[[^\]]*\])/)[1]};` : constant(n)).join("\n")}
+  return { clampZoom, placeErr, pctText, parsePct, zoomChoices };`)();
+for (const [text, s] of [["150", 1.5], ["150%", 1.5], [" 150 % ", 1.5], ["37,5", 0.375], ["37.5%", 0.375], [".5", 0.005], ["200.", 2], ["0", 0],
+  ["", null], ["%", null], ["abc", null], ["-50", null], ["1e3", null], ["1.2.3", null], ["50%%", null], ["12px", null]]) assert.equal(zoom.parsePct(text), s, `typed “${text}”`);
+for (const [s, shown, exact] of [[0.2344, "23%", "23.4%"], [0.23449, "23%", "23.4%"], [1.5, "150%", "150%"], [0.375, "38%", "37.5%"], [0.0825, "8.3%", "8.3%"], [0.09, "9.0%", "9.0%"], [0.0996, "10%", "10%"], [24, "2400%", "2400%"]]) {
+  assert.equal(zoom.pctText(s), shown); assert.equal(zoom.pctText(s, true), exact);
+}
+assert.deepEqual([0.01, 0.1, 1.5, 24, 90].map(s => zoom.clampZoom(s, 0.2)), [0.1, 0.1, 1.5, 24, 24]);
+assert.deepEqual(zoom.zoomChoices(0, 0.2), [0, 0.25, 0.5, 1, 2, 4]);
+assert.deepEqual(zoom.zoomChoices(1.5, 1.2), [1.5, 0, 1, 2, 4]);         // 25% and 50% are below half the fitted view
+assert.deepEqual(zoom.zoomChoices(2, 0.2), [2, 0, 0.25, 0.5, 1, 4]);     // not listed twice
+// The percent is the zoom in the uncertainty: 100% gives 1.5 photo pixels, 200% and above the least, 0.75
+assert.deepEqual(["50", "100", "150", "199", "200", "400"].map(t => zoom.placeErr({ view: { s: zoom.parsePct(t) } })), [3, 1.5, 1, 1.5 / 1.99, 0.75, 0.75]);
+
+// 5. The example drawing inside the page is the same as examples/example_tree.svg
 const svg = readFileSync("examples/example_tree.svg", "utf8").replace(/\n$/, "");
 const inPage = app.match(/const EXAMPLE_SVG = `([\s\S]*?)`;/)[1];
 assert.equal(inPage, svg, "the example drawing in index.html is out of date: run python3 tools/embed_assets.py");
 
-// 5. The version is the same in the app and in CITATION.cff. Between releases the app can be ahead: CITATION.cff then still
+// 6. The version is the same in the app and in CITATION.cff. Between releases the app can be ahead: CITATION.cff then still
 //    describes the last release, and CHANGELOG.md must list the app's version as unreleased.
 const version = app.match(/const VERSION = "([^"]+)"/)[1];
 const cff = readFileSync("CITATION.cff", "utf8").match(/^version: "?([^"\n]+)"?$/m)[1];
 const unreleased = readFileSync("CHANGELOG.md", "utf8").includes(`## ${version} (unreleased)\n`);
 if (!unreleased) assert.equal(cff, version, "CITATION.cff and index.html give different versions");
 
-console.log(`ok: ${checked} heights identical to the 2026-10-05 version; height units, categories and CSV as expected; example drawing in step; version ${version}${unreleased ? ` (unreleased; CITATION.cff has ${cff})` : " in step"}`);
+console.log(`ok: ${checked} heights identical to the 2026-10-05 version; height units, categories, CSV and zoom box as expected; example drawing in step; version ${version}${unreleased ? ` (unreleased; CITATION.cff has ${cff})` : " in step"}`);
