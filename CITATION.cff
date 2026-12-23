@@ -19,8 +19,11 @@ authors:
     family-names: Davis
 version: "1.1.0"
 date-released: "2026-12-23"
-doi: "10.5281/zenodo.24467970"
+doi: "10.5281/zenodo.25575838"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25575838"
+    description: "Version 1.1.0, archived on Zenodo"
   - type: doi
     value: "10.5281/zenodo.24467970"
     description: "All versions; always resolves to the newest"

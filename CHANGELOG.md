@@ -2,6 +2,8 @@
 
 ## 1.1.0 (2026-12-23)
 
+Archived on Zenodo: https://doi.org/10.5281/zenodo.25575838
+
 For small plants as well as trees: heights can be shown in other units, with finer readings. Samples can be measured again without starting over, the categories are yours to choose, and the zoom can be set to an exact percent. Heights are worked out exactly as before, and always kept in metres.
 
 - **Heights in** sets the unit heights are shown in: m, cm, mm, in, ft, yd, or feet and inches together. It is separate from the reference mark's unit, can be changed at any time, and is remembered in the browser and in session files. Lists and session files from 1.0.0 open in metres.

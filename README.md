@@ -2,7 +2,7 @@
 
 **Tree heights from photos with a reference stick.**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24467970.svg)](https://doi.org/10.5281/zenodo.24467970) <!-- DOI-1.1.0 -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25575838.svg)](https://doi.org/10.5281/zenodo.25575838)
 
 [**Open quickmeasure**](https://matthewwdavis.github.io/quickmeasure/) · [**Download it** (one HTML file)](https://github.com/matthewwdavis/quickmeasure/releases/latest/download/quickmeasure.html) · [How to cite](#citing-quickmeasure)
 
@@ -93,9 +93,7 @@ quickmeasure also keeps your saved list and points in the browser between visits
 
 If you use quickmeasure in your work, please cite it. GitHub's **Cite this repository** button (from [`CITATION.cff`](CITATION.cff)) gives APA and BibTeX versions, or:
 
-> Davis, M. (2026). *quickmeasure: tree heights from photos with a reference stick* (Version 1.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24467970 <!-- DOI-1.1.0 -->
-
-<!-- DOI-1.1.0 -->
+> Davis, M. (2026). *quickmeasure: tree heights from photos with a reference stick* (Version 1.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25575838
 
 ```bibtex
 @software{davis_quickmeasure_2026,
@@ -104,18 +102,18 @@ If you use quickmeasure in your work, please cite it. GitHub's **Cite this repos
   year      = {2026},
   version   = {1.1.0},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24467970},
+  doi       = {10.5281/zenodo.25575838},
   url       = {https://github.com/matthewwdavis/quickmeasure}
 }
 ```
 
-That DOI covers every version of quickmeasure and always leads to the newest one on Zenodo. Each archived version also has a DOI of its own, listed under [Versions](#versions) and on Zenodo; give the version number as well, so it's clear which one you used. <!-- DOI-1.1.0 -->
+That DOI is for version 1.1.0, the exact code archived on Zenodo. To refer to quickmeasure as a whole rather than one version, use [10.5281/zenodo.24467970](https://doi.org/10.5281/zenodo.24467970), which always leads to the newest version.
 
 A methods sentence could read: *Tree heights were measured from photographs with quickmeasure v1.1.0 (Davis 2026), which scales each tree's length in pixels by that of a reference stick of known length standing against the trunk.*
 
 ## Versions
 
-- **1.1.0** (2026-12-23<!-- DOI-1.1.0 -->): heights in m, cm, mm, in, ft, yd or feet and inches, with decimals that follow the ±; categories you can rename, add and remove; **Remeasure**; a box that shows the zoom as a percent and lets you type it; and a **Reset zoom** button.
+- **1.1.0** (2026-12-23, [10.5281/zenodo.25575838](https://doi.org/10.5281/zenodo.25575838)): heights in m, cm, mm, in, ft, yd or feet and inches, with decimals that follow the ±; categories you can rename, add and remove; **Remeasure**; a box that shows the zoom as a percent and lets you type it; and a **Reset zoom** button.
 - **1.0.0** (2026-11-23, [10.5281/zenodo.24467971](https://doi.org/10.5281/zenodo.24467971)): first public release. Heights are worked out exactly as in the 2026-10-05 version this tool grew out of, which is kept in [`tests/fixtures/`](tests/fixtures/). See [`CHANGELOG.md`](CHANGELOG.md) for what was added.
 
 ## For developers
