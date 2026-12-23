@@ -2,7 +2,7 @@
 
 **Tree heights from photos with a reference stick.**
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24467971.svg)](https://doi.org/10.5281/zenodo.24467971)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24467970.svg)](https://doi.org/10.5281/zenodo.24467970) <!-- DOI-1.1.0 -->
 
 [**Open quickmeasure**](https://matthewwdavis.github.io/quickmeasure/) · [**Download it** (one HTML file)](https://github.com/matthewwdavis/quickmeasure/releases/latest/download/quickmeasure.html) · [How to cite](#citing-quickmeasure)
 
@@ -11,15 +11,15 @@
   <img alt="quickmeasure measuring the example tree: the stick's bottom and 3 m mark are marked in pink, the tree's base and top in blue, and the panel reads 5.4 m." src="docs/screenshot_light.png">
 </picture>
 
-quickmeasure measures the height of trees, or anything else that stands upright, in ordinary photos. Stand a stick with a known mark (say 3 m) against the trunk and take a photo. Then click four points: the bottom of the stick, its mark, the base of the tree and the top of the tree. quickmeasure scales the tree by the stick and gives the height, with a ± for how precisely the points were placed.
+quickmeasure measures the height of trees, smaller plants, or anything else that stands upright, in ordinary photos. Stand a stick with a known mark (say 3 m) against the trunk and take a photo. Then click four points: the bottom of the stick, its mark, the base of the tree and the top of the tree. quickmeasure scales the tree by the stick and gives the height in the unit you choose, with a ± for how precisely the points were placed. You can label each sample with your own categories.
 
 It is a single web page that runs entirely in your browser. Photos are never uploaded anywhere, and the downloaded file works offline.
 
 ## Getting it
 
 - **Use it online:** https://matthewwdavis.github.io/quickmeasure/
-- **Download it:** [quickmeasure.html](https://github.com/matthewwdavis/quickmeasure/releases/latest/download/quickmeasure.html) is the whole app in one file. Open it in any current browser (Chrome, Edge, Firefox or Safari), with or without an internet connection.
-- **From this repository:** `index.html` is the version the online page runs, which can be newer than the download (see [Versions](#versions)).
+- **Download it:** [quickmeasure.html](https://github.com/matthewwdavis/quickmeasure/releases/latest/download/quickmeasure.html) is the newest release, the whole app in one file. Open it in any current browser (Chrome, Edge, Firefox or Safari), with or without an internet connection.
+- **From this repository:** `index.html` is the app the online page runs. Between releases it can have changes the download doesn't have yet; [`CHANGELOG.md`](CHANGELOG.md) lists them.
 
 To practise, click **Try an example** on the start screen. It loads a drawing of a tree 5.4 m tall with a stick marked at 3 m. The same drawing is in [`examples/example_tree.jpg`](examples/example_tree.jpg) if you want to try adding a photo yourself.
 
@@ -93,27 +93,29 @@ quickmeasure also keeps your saved list and points in the browser between visits
 
 If you use quickmeasure in your work, please cite it. GitHub's **Cite this repository** button (from [`CITATION.cff`](CITATION.cff)) gives APA and BibTeX versions, or:
 
-> Davis, M. (2026). *quickmeasure: tree heights from photos with a reference stick* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24467971
+> Davis, M. (2026). *quickmeasure: tree heights from photos with a reference stick* (Version 1.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24467970 <!-- DOI-1.1.0 -->
+
+<!-- DOI-1.1.0 -->
 
 ```bibtex
 @software{davis_quickmeasure_2026,
   author    = {Davis, Matthew},
   title     = {quickmeasure: tree heights from photos with a reference stick},
   year      = {2026},
-  version   = {1.0.0},
+  version   = {1.1.0},
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.24467971},
+  doi       = {10.5281/zenodo.24467970},
   url       = {https://github.com/matthewwdavis/quickmeasure}
 }
 ```
 
-That DOI is for version 1.0.0, the exact code archived on Zenodo. To refer to quickmeasure as a whole rather than one version, use [10.5281/zenodo.24467970](https://doi.org/10.5281/zenodo.24467970), which always leads to the newest version.
+That DOI covers every version of quickmeasure and always leads to the newest one on Zenodo. Each archived version also has a DOI of its own, listed under [Versions](#versions) and on Zenodo; give the version number as well, so it's clear which one you used. <!-- DOI-1.1.0 -->
 
-A methods sentence could read: *Tree heights were measured from photographs with quickmeasure v1.0.0 (Davis 2026), which scales each tree's length in pixels by that of a reference stick of known length standing against the trunk.*
+A methods sentence could read: *Tree heights were measured from photographs with quickmeasure v1.1.0 (Davis 2026), which scales each tree's length in pixels by that of a reference stick of known length standing against the trunk.*
 
 ## Versions
 
-- **1.1.0** (not released yet): heights in m, cm, mm, in, ft, yd or feet and inches, with decimals that follow the ±; categories you can rename, add and remove; **Remeasure**; a box that shows the zoom as a percent and lets you type it; and a **Reset zoom** button. It is what the online page runs; the download above is still 1.0.0.
+- **1.1.0** (2026-12-23<!-- DOI-1.1.0 -->): heights in m, cm, mm, in, ft, yd or feet and inches, with decimals that follow the ±; categories you can rename, add and remove; **Remeasure**; a box that shows the zoom as a percent and lets you type it; and a **Reset zoom** button.
 - **1.0.0** (2026-11-23, [10.5281/zenodo.24467971](https://doi.org/10.5281/zenodo.24467971)): first public release. Heights are worked out exactly as in the 2026-10-05 version this tool grew out of, which is kept in [`tests/fixtures/`](tests/fixtures/). See [`CHANGELOG.md`](CHANGELOG.md) for what was added.
 
 ## For developers

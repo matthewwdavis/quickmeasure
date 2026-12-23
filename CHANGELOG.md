@@ -1,8 +1,8 @@
 # Changelog
 
-## 1.1.0 (unreleased)
+## 1.1.0 (2026-12-23)
 
-For small plants as well as trees: heights can be shown in other units, with finer readings. Samples can be measured again in one click, and the categories are yours to choose. Heights are worked out exactly as before, and always kept in metres.
+For small plants as well as trees: heights can be shown in other units, with finer readings. Samples can be measured again without starting over, the categories are yours to choose, and the zoom can be set to an exact percent. Heights are worked out exactly as before, and always kept in metres.
 
 - **Heights in** sets the unit heights are shown in: m, cm, mm, in, ft, yd, or feet and inches together. It is separate from the reference mark's unit, can be changed at any time, and is remembered in the browser and in session files. Lists and session files from 1.0.0 open in metres.
 - The reference mark can also be entered in mm, in or yd.
@@ -13,7 +13,7 @@ For small plants as well as trees: heights can be shown in other units, with fin
 - While a unit menu is selected, keys such as the arrows and F change the menu only, not the photo.
 - **Remeasure**, under the height and on each measured row of the saved list, takes off a sample's base and top so you can click them again. The stick, the name and the categories stay, and the saved height is replaced only when you save again. Undo, Esc or **Put the old points back** cancels it; so does closing the page before both new points are placed.
 - **Edit categories**: Block and Row can be renamed or removed, and any number of categories added. The name field (Tree or ID) always stays, but can be renamed. The boxes, saved list, CSV headers and session files follow. Removing a category that saved samples have values in asks first, then deletes those values.
-- With the categories left as they are, the CSV's columns are the same as before. Lists and session files without categories of their own open with Block and Row.
+- With the categories left as they are, the CSV still has its `Tree`, `Block` and `Row` columns. Lists and session files without categories of their own open with Block and Row.
 - A saved sample no longer picks up the last Block or Row typed for another one after a dead or missing record.
 - **Reset zoom** replaces the **Fit** button. It lights up once the photo is zoomed or moved, and the 0 key does the same as F.
 - A **zoom box** between **−** and **+** shows the zoom as a percent. Click it to type one, or pick one from its list. 100% is one photo pixel per screen pixel, the same zoom the ± is worked out from, so the same percent on every photo gives each point the same uncertainty.
