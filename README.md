@@ -37,13 +37,14 @@ To practise, click **Try an example** on the start screen. It loads a drawing of
 2. Set the **reference mark** to the length of the mark you'll click on the stick, in m, cm, mm, in, ft or yd.
 3. Click the **bottom of the stick**, where it meets the ground, then the **reference mark**.
 4. Click the **base of the tree** at ground level, then its **very top**. The height appears straight away. **Heights in** sets the unit it's shown in: m, cm, mm, in, ft, yd, or feet and inches together. It doesn't have to match the reference mark's unit, and you can change it at any time without measuring again.
-5. Zoom in (scroll, pinch, or **+**) and drag any point to fine-tune it. A magnifier and a level guide line follow the point.
-6. Fill in **Tree**, **Block** and **Row** and click **Save and add tree** (another tree in the same photo) or **Save and next photo**. Trees that are gone can be recorded with **Record as dead or removed**.
-7. When you're done, **Download CSV** or **Copy for spreadsheet**, and **Save session** to keep every point you placed.
+5. Zoom in (scroll, pinch, or **+**) and drag any point to fine-tune it. A magnifier and a level guide line follow the point. **Reset zoom** lights up once you've zoomed or moved the photo; click it to see the whole photo again.
+6. Fill in **Tree**, **Block** and **Row** and click **Save and add tree** (another tree in the same photo) or **Save and next photo**. Trees that are gone can be recorded with **Record as dead or removed**. **Edit categories** changes those boxes: rename any of them, remove Block or Row, or add your own, such as Genotype or Treatment. The name (Tree) always stays, but it can be renamed too.
+7. To measure a tree again, click **Remeasure** under its height or beside it in the saved list, then click its base and top. The stick, name and categories stay, and the saved height only changes when you save again. **Put the old points back** (or undo) cancels it.
+8. When you're done, **Download CSV** or **Copy for spreadsheet**, and **Save session** to keep every point you placed.
 
-**Measuring: Trees / Objects** switches the wording for things that aren't trees. In object mode the fields are ID, Group and Row.
+**Measuring: Trees / Objects** switches the wording for things that aren't trees. In object mode the fields are ID, Group and Row; fields you've renamed or added keep your names in both.
 
-Keyboard: <kbd>Esc</kbd>, <kbd>Z</kbd> or <kbd>Backspace</kbd> undo the last point · <kbd>A</kbd> adds a tree · <kbd>F</kbd> fits the photo · <kbd>+</kbd> / <kbd>-</kbd> zoom · <kbd>←</kbd> / <kbd>→</kbd> previous / next photo.
+Keyboard: <kbd>Esc</kbd>, <kbd>Z</kbd> or <kbd>Backspace</kbd> undo the last point · <kbd>A</kbd> adds a tree · <kbd>F</kbd> or <kbd>0</kbd> resets the zoom · <kbd>+</kbd> / <kbd>-</kbd> zoom · <kbd>←</kbd> / <kbd>→</kbd> previous / next photo.
 
 ## How the height is worked out
 
@@ -71,7 +72,7 @@ The ± doesn't include errors from the setup: a stick nearer to or farther from 
 
 | Column | What it holds |
 |---|---|
-| `Tree`, `Block`, `Row` | What you typed (`ID`, `Group`, `Row` in object mode) |
+| `Tree`, `Block`, `Row` | What you typed (`ID`, `Group`, `Row` in object mode). If you've edited the categories, there is one column for the name and one for each category, with your names |
 | `Height_m`, `Height_ft` | The height in metres (4 decimals) and in feet (3 decimals), whichever unit you chose |
 | `Error_m` | The ± in metres (4 decimals) |
 | `Height`, `Error` | The height and its ± in the unit chosen under **Heights in**. These keep more decimals than the screen shows, so round them to suit the ± |
@@ -84,7 +85,7 @@ The ± doesn't include errors from the setup: a stick nearer to or farther from 
 | `Saved_at` | When the row was saved (UTC) |
 | `quickmeasure_version` | The version that measured it |
 
-**Session file** (`quickmeasure-session-<date>.json`) holds everything needed to go back to the measurements: the saved list, and for each photo the position of every point in photo pixels, with its uncertainty. Open it with **Open session**, then add the same photos and the points reappear on them. A point set only goes back onto a photo with the same file name, the same size in pixels and the same capture time from its camera data (or no capture time in either), so a different photo that happens to share a name is left alone.
+**Session file** (`quickmeasure-session-<date>.json`) holds everything needed to go back to the measurements: the saved list, your categories, and for each photo the position of every point in photo pixels, with its uncertainty. Open it with **Open session**, then add the same photos and the points reappear on them. A point set only goes back onto a photo with the same file name, the same size in pixels and the same capture time from its camera data (or no capture time in either), so a different photo that happens to share a name is left alone.
 
 quickmeasure also keeps your saved list and points in the browser between visits. That copy lives only in that browser on that computer and goes if the browser's site data is cleared, so download the CSV and a session file for anything you need to keep.
 
@@ -112,13 +113,13 @@ A methods sentence could read: *Tree heights were measured from photographs with
 
 ## Versions
 
-- **1.1.0** (not released yet): heights in m, cm, mm, in, ft, yd or feet and inches, with decimals that follow the ±. It is what the online page runs; the download above is still 1.0.0.
+- **1.1.0** (not released yet): heights in m, cm, mm, in, ft, yd or feet and inches, with decimals that follow the ±; categories you can rename, add and remove; **Remeasure**; and a **Reset zoom** button. It is what the online page runs; the download above is still 1.0.0.
 - **1.0.0** (2026-11-23, [10.5281/zenodo.24467971](https://doi.org/10.5281/zenodo.24467971)): first public release. Heights are worked out exactly as in the 2026-10-05 version this tool grew out of, which is kept in [`tests/fixtures/`](tests/fixtures/). See [`CHANGELOG.md`](CHANGELOG.md) for what was added.
 
 ## For developers
 
 - `index.html` is the source and the app; there is no build step. The fonts in `fonts/` and the drawing in `examples/example_tree.svg` are built into it by `python3 tools/embed_assets.py`, which you only need to run after changing either.
-- `node tests/test_measure.mjs` (Node 18 or newer) checks that heights match the 2026-10-05 version on 20,000 random cases, and that the embedded example and the version numbers are in step.
+- `node tests/test_measure.mjs` (Node 18 or newer) checks that heights match the 2026-10-05 version on 20,000 random cases, that the CSV's columns are as expected, and that the embedded example and the version numbers are in step.
 
 ## Licence
 

@@ -82,10 +82,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .toolbar{display:flex;align-items:center;gap:4px;padding:6px 10px;border-top:1px solid rgba(255,255,255,.08);color:#C9D3CD;overflow-x:auto}
 .toolbar .btn{background:transparent;border-color:rgba(255,255,255,.16);color:#E7ECE9;padding:6px 11px}
 .toolbar .btn:hover{border-color:rgba(255,255,255,.45)}
+/* Reset zoom lights up once the photo is zoomed or moved */
+.toolbar #zFit:not(:disabled){background:#F2F5F3;color:#17201B;border-color:#F2F5F3}
 .toolbar .sep{flex:1}
 .toolbar small{white-space:nowrap;opacity:.75;font-size:12.5px;padding-left:8px}
 
-.panel{overflow-y:auto;background:var(--surface);border-left:1px solid var(--line)}
+/* Positioned, so the hidden file box inside it can't make the whole page scroll */
+.panel{position:relative;overflow-y:auto;background:var(--surface);border-left:1px solid var(--line)}
 .sec{padding:16px 18px;border-bottom:1px solid var(--line)}
 .sec h2{margin:0 0 10px;font:600 15px/1.3 var(--body)}
 .strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -125,8 +128,22 @@ ol.steps li.active .n{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transp
 .warn{margin:12px 0 0;padding:9px 12px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:13.5px}
 .save{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 .save label{font-size:13px;color:var(--muted)}
-.ids{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
-.ids label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+/* Name, Block and Row share one line (1.4 : 1 : 1); more categories wrap onto lines of their own. */
+.ids{display:flex;flex-wrap:wrap;gap:8px}
+.ids label{flex:1 1 80px;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.ids label:first-child{flex:1.4 1 112px}
+.ids label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#editCats{align-self:flex-start;margin:-4px 0 0 -8px;font-size:13.5px}
+.cats{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:8px}
+.cats-head,.cats .cat{display:flex;align-items:center;gap:6px}
+.cats-head{justify-content:space-between;font-weight:600}
+.cats label{display:flex;flex-direction:column;gap:4px}
+.cats .cap{font-size:13px;color:var(--muted)}
+.cats .cat input{flex:1;min-width:0;font-size:13px}
+.cats .cat .btn{flex:none;min-width:76px}
+.cats-msg{min-height:20px;margin:0;font-size:13.5px;color:var(--warn)}
+.redo{display:flex;flex-wrap:wrap;gap:0 8px}
+.redo .btn{padding:6px 12px;margin-top:10px}
 .save input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%;color:var(--ink)}
 .trees-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .trees-head h2{margin:0}
@@ -146,17 +163,17 @@ ol.steps li.active .n{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transp
 .save-extra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .saved-list .dead{font:500 15px/1 var(--body);color:var(--muted)}
 #treeSteps{margin-bottom:16px}
-.saved-list .meta{display:block;font-size:12.5px;color:var(--muted)}
+.saved-list .meta{display:block;font-size:12.5px;color:var(--muted);white-space:normal;overflow-wrap:anywhere}
 
 .saved-list{list-style:none;margin:0;padding:0}
-.saved-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.saved-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:10px 0 8px;border-top:1px solid var(--line)}
 .saved-list li:first-child{border-top:0}
 .saved-list li.editing{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 0}
 .saved-list li.editing input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%;color:var(--ink)}
 .saved-list .edit-info{margin:0;font-size:13px;color:var(--muted)}
 .saved-list .edit-btns{display:flex;gap:8px}
 .btn.armed,.btn.quiet.armed{color:var(--warn);background:var(--warn-bg);border-color:var(--warn)}
-.saved-list .acts{display:flex;flex-direction:column;align-items:flex-end}
+.saved-list .acts{grid-column:1/-1;display:flex;gap:6px;margin-left:-6px}
 .saved-list .acts .btn{padding:2px 6px;font-size:13.5px}
 .saved-list .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:none;border:0;padding:0;text-align:left;cursor:pointer}
 .saved-list .nm:hover{text-decoration:underline}
@@ -183,6 +200,7 @@ details ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px;d
   .toolbar small{display:none}
   .brand p{display:none}
 }
+@media (max-width:400px){.toolbar{gap:3px;padding:6px}.toolbar .btn{padding:6px 7px;font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -212,7 +230,7 @@ details ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px;d
     </div>
     <div class="toolbar" id="toolbar">
       <button class="btn" id="zOut" type="button" aria-label="Zoom out">−</button>
-      <button class="btn" id="zFit" type="button">Fit</button>
+      <button class="btn" id="zFit" type="button" title="Show the whole photo again (F or 0)" aria-label="Reset zoom: show the whole photo again" disabled>Reset zoom</button>
       <button class="btn" id="zIn" type="button" aria-label="Zoom in">+</button>
       <small>Scroll or pinch to zoom, drag to pan</small>
       <span class="sep"></span>
@@ -284,13 +302,15 @@ details ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:14px;d
       </div>
       <div class="readout" id="hval"><span class="val">–</span><span class="unit">m</span></div>
       <p class="readsub" id="hsub">Mark the stick and the tree to get a height.</p>
+      <div class="redo">
+        <button class="btn" id="redoBtn" type="button" hidden>Remeasure</button>
+        <button class="btn" id="keepOld" type="button" hidden>Put the old points back</button>
+      </div>
       <p class="warn" id="warn" hidden></p>
       <div class="save">
-        <div class="ids">
-          <label><span data-l="idLabel">Tree</span><input id="fTree" type="text" placeholder="Tree ID" autocomplete="off"></label>
-          <label><span data-l="groupLabel">Block</span><input id="fBlock" type="text" autocomplete="off"></label>
-          <label><span data-l="rowLabel">Row</span><input id="fRow" type="text" autocomplete="off"></label>
-        </div>
+        <div class="ids" id="ids"></div>
+        <button class="btn quiet" id="editCats" type="button">Edit categories</button>
+        <div class="cats" id="cats" role="group" aria-label="Edit categories" hidden></div>
         <div class="save-btns">
           <button class="btn primary" id="saveAdd" type="button" disabled data-l="saveAddBtn">Save and add tree</button>
           <button class="btn" id="saveNext" type="button" disabled>Save and next photo</button>
@@ -363,8 +383,8 @@ const HEIGHT_UNITS = {
   ftin: { min: 0, max: 3, other: "m" }
 };
 /* state.ref is the reference mark in metres (what the height is worked out from); refVal and refUnit are how it was entered.
-   heightUnit is only how heights are shown and exported. */
-const state = { photos: [], cur: -1, ref: 3, refVal: 3, refUnit: "m", heightUnit: "m", mode: "tree", saved: [], marks: {}, last_name: "", last_block: "", last_row: "", draft: {}, sortBy: "name" };
+   heightUnit is only how heights are shown and exported. fields are the boxes for each sample: its name, then the categories. */
+const state = { photos: [], cur: -1, ref: 3, refVal: 3, refUnit: "m", heightUnit: "m", mode: "tree", saved: [], marks: {}, fields: [{ key: "name", label: "" }, { key: "block", label: "" }, { key: "row", label: "" }], last_name: "", last_block: "", last_row: "", draft: {}, sortBy: "name" };
 let dpr = window.devicePixelRatio || 1, hover = null, statusTimer = 0, persistTimer = 0;
 
 /* ---------- wording: trees, or any upright object ---------- */
@@ -379,10 +399,11 @@ const WORDS = {
 const W = () => WORDS[state.mode] || WORDS.tree;
 function renderLabels(){
   const w = W();
-  const text = { subtitle: w.subtitle, idLabel: w.idLabel, groupLabel: w.groupLabel, rowLabel: w.rowLabel, deadBtn: w.deadBtn,
+  const text = { subtitle: w.subtitle, deadBtn: w.deadBtn,
     clearBtn: `Clear ${w.thing}`, addBtn: `Add ${w.thing}`, saveAddBtn: `Save and add ${w.thing}`, removeBtn: `Remove this ${w.thing}` };
   document.querySelectorAll("[data-l]").forEach(el => { if(text[el.dataset.l]) el.textContent = text[el.dataset.l]; });
-  $("#fTree").placeholder = w.idPlaceholder;
+  renderFields();
+  if(!$("#cats").hidden) renderCats();
   document.querySelectorAll("[data-mode-only]").forEach(el => { el.hidden = el.dataset.modeOnly !== state.mode; });
   document.querySelectorAll("#modeSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === state.mode ? "true" : "false"));
 }
@@ -390,6 +411,147 @@ function setMode(m){
   if(!WORDS[m] || state.mode === m) return;
   state.mode = m; persist();
   renderLabels(); renderStrip(); renderPanel(); renderSaved(); draw();
+}
+
+/* ---------- fields: the sample's name, then any number of categories (Block and Row to start with) ---------- */
+/* Each field is { key, label }. The key is where its value sits on samples and saved entries: name, block, row, or cat_… for an added
+   category. A label of "" means it was never renamed, so it follows the mode (Tree, Block, Row or ID, Group, Row). */
+const FIELD_WORDS = { name: "idLabel", block: "groupLabel", row: "rowLabel" };
+const labelIn = (f, w) => f.label || w[FIELD_WORDS[f.key]];
+const cleanName = v => typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, 60) : "";
+/* The CSV's other columns; px is the mode's name for the sample's length in pixels. */
+const csvColumns = px => ["Height_m", "Height_ft", "Error_m", "Height", "Error", "Height_unit", "Status", "Photo", "Photo_taken", "Photo_time_source", "Reference", "Reference_unit", "Reference_m", "Stick_px", px, "Saved_at", "quickmeasure_version"];
+/* Whether a field can be called this: gives { label } to store, or { problem } to show. Each field becomes a CSV column, so names
+   can't repeat, in either mode. Going back to the usual word makes the field follow the mode again. */
+function checkName(name, key, fields, w){
+  const modes = Object.values(WORDS), same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const clash = names => fields.find(f => f.key !== key && modes.some(x => names.some(n => same(n, labelIn(f, x)))));
+  if(!name) return { problem: "The name can't be empty." };
+  if(modes.some(x => csvColumns(x.csvPx).some(c => same(c, name)))) return { problem: `The CSV already has a column called “${name}”. Choose another name.` };
+  if(name === w[FIELD_WORDS[key]] && !clash(modes.map(x => x[FIELD_WORDS[key]]))) return { label: "" };
+  const f = clash([name]);
+  if(!f) return { label: name };
+  if(same(name, labelIn(f, w) || "")) return { problem: `“${name}” is already in use. Choose another name.` };
+  return { problem: `“${name}” is what ${labelIn(f, w)} is called when measuring ${modes.find(x => same(name, labelIn(f, x))).things}. Choose another name.` };
+}
+/* The fields in stored data. Data from before categories could be edited has no list: it gets Block and Row. A name that can't be used
+   (only possible in a file changed by hand) is replaced, so its values are kept. */
+function readFields(list){
+  if(!Array.isArray(list)) return ["name", "block", "row"].map(key => ({ key, label: "" }));
+  const out = [], given = list.filter(f => f && typeof f.key === "string");
+  [given.find(f => f.key === "name") || { key: "name" }, ...given].forEach(({ key, label }) => {
+    if(!/^(name|block|row|cat_[a-z0-9]+)$/.test(key) || out.some(f => f.key === key)) return;
+    const own = cleanName(label), w = own ? {} : WORDS.tree;
+    let got = checkName(own || w[FIELD_WORDS[key]], key, out, w);
+    for(let n = out.length; got.problem; n++) got = checkName(`Category ${n}`, key, out, {});
+    out.push({ key, label: got.label });
+  });
+  return out;
+}
+const label = f => labelIn(f, W());
+/* One value per field, taken from a sample or saved entry */
+const fieldValues = (src, none) => Object.fromEntries(state.fields.map(f => [f.key, src[f.key] != null ? src[f.key] : none]));
+/* "a Tree ID", "an ID", or "the Plant" once the name field has its own label */
+const nameWord = () => state.fields[0].label ? `the ${state.fields[0].label}` : W().idLabel === "ID" ? "an ID" : `a ${W().idPlaceholder}`;
+/* The labelled box for one field */
+function fieldBox(f){
+  const l = document.createElement("label"), cap = document.createElement("span"), i = document.createElement("input");
+  cap.textContent = cap.title = label(f); i.type = "text"; i.autocomplete = "off";
+  l.append(cap, i);
+  return [l, i];
+}
+let boxes = {};
+const typed = () => Object.fromEntries(state.fields.map(f => [f.key, boxes[f.key].value.trim()]));
+function renderFields(){
+  const el = $("#ids"), p = cur(); el.textContent = ""; boxes = {};
+  state.fields.forEach(f => {
+    const [l, i] = fieldBox(f), key = f.key;
+    if(key === "name") i.placeholder = f.label || W().idPlaceholder;
+    i.dataset.key = key; i.value = treeField(p, tr(p), key);
+    i.addEventListener("keydown", e => { if(e.key === "Enter") saveTree("add"); });
+    i.addEventListener("input", () => {
+      const p = cur();
+      if(p){ tr(p)[key] = i.value; renderChips(p); draw(); } else state.draft[key] = i.value;
+      if(key === "name") $("#deadBtn").disabled = !i.value.trim();
+    });
+    boxes[key] = i; el.appendChild(l);
+  });
+}
+/* After the list of fields changes: everything outside the editor that shows them */
+function fieldsChanged(){ persist(); renderFields(); renderSaved(); renderPanel(); }
+function addCategory(text){
+  const name = cleanName(text), w = W(), got = checkName(name, "", state.fields, w);
+  if(got.problem) return got.problem;
+  /* Block or Row, removed and then added again, is the same category as before */
+  const usual = ["block", "row"].find(k => name === w[FIELD_WORDS[k]] && !state.fields.some(f => f.key === k));
+  state.fields.push(usual ? { key: usual, label: checkName(name, usual, state.fields, w).label } : { key: "cat_" + uid(), label: got.label });
+  fieldsChanged();
+  return "";
+}
+function removeCategory(key){
+  state.fields = state.fields.filter(f => f.key !== key);
+  const trees = [...state.photos, ...Object.values(state.marks)].flatMap(p => p && Array.isArray(p.trees) ? p.trees : []);
+  [...state.saved, ...trees, state.draft].forEach(o => { if(o) delete o[key]; });
+  delete state["last_" + key];
+  fieldsChanged();
+}
+/* The editor under the boxes. Messages go at the bottom, so nothing moves under the pointer when one appears. */
+function renderCats(){
+  const el = $("#cats"), make = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text || ""; return n; };
+  const button = (cls, text, fn) => { const b = make("button", cls, text); b.type = "button"; b.addEventListener("click", () => fn(b)); return b; };
+  const msg = make("p", "cats-msg"); msg.setAttribute("role", "status");
+  const say = t => { msg.textContent = t; };
+  /* Set when leaving a box for Done refused its name, so the editor stays open to show why */
+  let refused = false;
+  el.onpointerdown = el.onkeydown = () => { refused = false; };
+  /* A box that renames a field when you leave it or press Enter; a name that can't be used goes back to the old one. */
+  const nameBox = (f, then) => {
+    const i = document.createElement("input"); i.type = "text"; i.autocomplete = "off"; i.maxLength = 60; i.value = label(f);
+    const commit = () => {
+      const name = cleanName(i.value), got = name === label(f) ? { label: f.label } : checkName(name, f.key, state.fields, W());
+      say(got.problem || ""); refused = !!got.problem;
+      if(!got.problem && got.label !== f.label){ f.label = got.label; fieldsChanged(); if(then) then(); }
+      i.value = label(f);
+    };
+    i.addEventListener("change", commit);
+    i.addEventListener("keydown", e => {
+      if(e.key === "Enter") commit();
+      else if(e.key === "Escape"){ e.stopPropagation(); i.value = label(f); i.blur(); }
+    });
+    return i;
+  };
+  const head = make("div", "cats-head"), name = make("label", ""), list = [];
+  name.append(make("span", "", "Name field"), nameBox(state.fields[0]));
+  state.fields.slice(1).forEach(f => {
+    const row = make("div", "cat"), rm = button("btn quiet", "Remove", b => {
+      const n = state.saved.filter(s => s[f.key]).length;
+      say(n ? `${n} saved sample${n === 1 ? " has" : "s have"} a value in ${label(f)}. Click again to remove it and ${n === 1 ? "that value" : "those values"}.` : "");
+      if(n && !armed(b, "Confirm", () => say(""))) return;
+      removeCategory(f.key); renderCats(); $("#catsDone").focus();
+    });
+    const tag = () => { box.setAttribute("aria-label", `Name of category ${label(f)}`); rm.setAttribute("aria-label", `Remove ${label(f)}`); };
+    const box = nameBox(f, tag); tag();
+    row.append(box, rm); list.push(row);
+  });
+  const add = make("div", "cat"), fresh = document.createElement("input");
+  fresh.type = "text"; fresh.autocomplete = "off"; fresh.maxLength = 60; fresh.placeholder = "New category"; fresh.setAttribute("aria-label", "New category");
+  const addIt = () => {
+    const problem = addCategory(fresh.value);
+    if(problem) say(problem); else renderCats();
+    $("#cats .cat:last-of-type input").focus();
+    return !problem;
+  };
+  fresh.addEventListener("keydown", e => { if(e.key === "Enter") addIt(); });
+  add.append(fresh, button("btn", "Add category", addIt));
+  /* A name still in the new category box is added too */
+  const done = button("btn", "Done", () => { if(!refused && (!cleanName(fresh.value) || addIt())) showCats(false); }); done.id = "catsDone";
+  head.append(make("span", "", "Edit categories"), done);
+  el.textContent = "";
+  el.append(head, name, make("span", "cap", list.length ? "Categories" : "No categories"), ...list, add, msg);
+}
+function showCats(on){
+  $("#cats").hidden = !on; $("#editCats").hidden = on;
+  if(on){ renderCats(); $("#catsDone").focus(); } else $("#editCats").focus();
 }
 
 /* ---------- storage ---------- */
@@ -405,26 +567,28 @@ function loadStore(){
     state.heightUnit = heightUnitOr(d.heightUnit);
     if(WORDS[d.mode]) state.mode = d.mode;
     if(d.marks && typeof d.marks === "object") state.marks = d.marks;
-    if(typeof d.last_name === "string") state.last_name = d.last_name;
+    state.fields = readFields(d.fields);
+    state.fields.forEach(({ key }) => { const v = d["last_" + key]; if(typeof v === "string") state["last_" + key] = v; });
     if(d.sortBy === "time" || d.sortBy === "name") state.sortBy = d.sortBy;
-    if(typeof d.last_block === "string") state.last_block = d.last_block;
-    if(typeof d.last_row === "string") state.last_row = d.last_row;
   }catch(e){}
 }
 function persist(){
   clearTimeout(persistTimer); persistTimer = 0;
   syncMarks();
-  try{ localStorage.setItem(STORE, JSON.stringify({ saved: state.saved, ref: state.ref, refVal: state.refVal, refUnit: state.refUnit, heightUnit: state.heightUnit, mode: state.mode, marks: state.marks, sortBy: state.sortBy, last_name: state.last_name, last_block: state.last_block, last_row: state.last_row })); }catch(e){}
+  try{ localStorage.setItem(STORE, JSON.stringify({ saved: state.saved, ref: state.ref, refVal: state.refVal, refUnit: state.refUnit, heightUnit: state.heightUnit, mode: state.mode, marks: state.marks, sortBy: state.sortBy, fields: state.fields,
+    ...Object.fromEntries(state.fields.map(f => ["last_" + f.key, state["last_" + f.key] || ""])) })); }catch(e){}
 }
 /* Points change many times a second while dragging, so they are written out shortly after the last change. */
 function persistSoon(){ if(!persistTimer) persistTimer = setTimeout(persist, 400); }
 
 /* ---------- points kept per photo (restored when the same photo is added again, and saved in session files) ---------- */
 const ptCopy = q => ({ x: q.x, y: q.y, e: q.e });
+/* The points worth keeping: while a sample is being remeasured, the old ones until both new ones are placed. */
+const keepPts = t => t.redo && t.pts.length < 2 ? t.redo : t.pts;
 function markOf(p){
   return { w: p.img.naturalWidth, h: p.img.naturalHeight, taken: p.taken != null ? p.taken : null, takenSrc: p.takenSrc || null,
     stick: p.stick.map(ptCopy), ti: p.ti,
-    trees: p.trees.map(t => ({ id: t.id, name: t.name, block: t.block, row: t.row, savedId: t.savedId, pts: t.pts.map(ptCopy) })) };
+    trees: p.trees.map(t => ({ id: t.id, ...fieldValues(t, null), savedId: t.savedId, pts: keepPts(t).map(ptCopy) })) };
 }
 /* Stored points belong to one photo: the same file name, the same pixel size and the same capture time saved in the photo
    (photos without one match on name and size). Two different photos that share a file name never get each other's points. */
@@ -443,7 +607,7 @@ function applyMark(p, m){
   const pt = q => ({ x: clamp(+q.x, 0, p.img.naturalWidth), y: clamp(+q.y, 0, p.img.naturalHeight), e: isFinite(q.e) && q.e > 0 ? +q.e : 0.75 });
   const savedIds = new Set(state.saved.map(s => s.id));
   p.stick = (m.stick || []).filter(ok).slice(0, 2).map(pt);
-  p.trees = (m.trees || []).map(t => ({ id: t.id || uid(), name: t.name != null ? t.name : null, block: t.block != null ? t.block : null, row: t.row != null ? t.row : null,
+  p.trees = (m.trees || []).map(t => ({ id: t.id || uid(), ...fieldValues(t, null),
     savedId: t.savedId && savedIds.has(t.savedId) ? t.savedId : null, pts: (t.pts || []).filter(ok).slice(0, 2).map(pt) }));
   if(!p.trees.length) addTree(p);
   p.ti = clamp(Number.isInteger(m.ti) ? m.ti : 0, 0, p.trees.length - 1);
@@ -508,13 +672,16 @@ function notify(msg){
 /* ---------- photos and trees ---------- */
 function treeField(p, t, key){
   const src = p && t ? t : state.draft;
-  return src[key] != null ? src[key] : state["last_" + key] || "";
+  if(src[key] != null) return src[key];
+  /* A new sample starts with the last values used; a saved one never picks them up. */
+  const s = src.savedId && state.saved.find(x => x.id === src.savedId);
+  return (s ? s[key] : state["last_" + key]) || "";
 }
 function treeName(p, t){ return treeField(p, t, "name") || `${W().Thing} ${p.trees.indexOf(t) + 1}`; }
 function addTree(p){
-  const empty = p.trees.findIndex(t => t.pts.length === 0 && !t.savedId);
+  const empty = p.trees.findIndex(t => t.pts.length === 0 && !t.savedId && !t.redo);
   if(empty >= 0){ p.ti = empty; return; }
-  p.trees.push({ id: uid(), pts: [], name: null, block: null, row: null, savedId: null });
+  p.trees.push({ id: uid(), pts: [], savedId: null });
   p.ti = p.trees.length - 1;
 }
 function removeTree(p, j){
@@ -523,6 +690,18 @@ function removeTree(p, j){
   p.trees.splice(j, 1);
   if(!p.trees.length) addTree(p);
   p.ti = clamp(p.ti >= j ? p.ti - 1 : p.ti, 0, p.trees.length - 1);
+}
+/* Remeasure: the sample's two points come off and wait in t.redo, which is never stored. Undo puts them back; saving drops them. */
+function remeasure(p, t){
+  if(!t.redo && t.pts.length) t.redo = t.pts;
+  t.pts = [];
+  if(mode === "drag"){ mode = "none"; drag = null; }
+}
+function keepOld(){
+  const t = tr(cur()); if(!t || !t.redo) return;
+  t.pts = t.redo; delete t.redo;
+  if(mode === "drag"){ mode = "none"; drag = null; }
+  renderPanel(); draw();
 }
 const savedCount = p => p.trees.filter(t => t.savedId).length;
 /* Capture time from JPEG EXIF (DateTimeOriginal + SubSecTimeOriginal), kept as wall-clock time. */
@@ -704,7 +883,7 @@ function isDirty(p, t){
   const s = state.saved.find(x => x.id === t.savedId), m = measureTree(p, t);
   if(!s || !m) return true;
   /* One part in a million: far less than any real move of a point, far more than rounding in the arithmetic. */
-  return Math.abs(s.h - m.h) > 1e-6 * m.h || s.name !== treeField(p, t, "name") || (s.block || "") !== treeField(p, t, "block") || (s.row || "") !== treeField(p, t, "row");
+  return Math.abs(s.h - m.h) > 1e-6 * m.h || state.fields.some(f => (s[f.key] || "") !== treeField(p, t, f.key));
 }
 
 /* ---------- canvas ---------- */
@@ -818,6 +997,7 @@ function draw(){
   const p = cur();
   $("#empty").hidden = !!p;
   renderHint();
+  $("#zFit").disabled = !p || p.view.auto;
   if(!p) return;
   const v = p.view;
   ctx.imageSmoothingEnabled = v.s < 2.5;
@@ -842,13 +1022,15 @@ function renderHint(){
   let msg, color = "var(--tree)";
   if(p.stick.length === 0){ msg = "Mark the bottom of the stick, where it meets the ground"; color = "var(--stick)"; }
   else if(p.stick.length === 1){ msg = `Mark the ${refLabel()} line on the stick`; color = "var(--stick)"; }
+  else if(t.redo && t.pts.length < 2) msg = `Remeasuring ${short(treeName(p, t))}: mark its ${t.pts.length ? "very top" : "base, at ground level"}`;
   else if(t.pts.length === 0) msg = `Mark the base of ${who}, at ground level`;
   else if(t.pts.length === 1) msg = `Mark the very top of ${who}`;
   else { msg = `Drag points to fine-tune, then save. Add ${w.thing} measures another one in this photo.`; color = "#F2F5F3"; }
   el.hidden = false;
   el.style.setProperty("--c", color);
   el.querySelector("span").textContent = msg;
-  const can = canUndo(p);
+  const can = canUndo(p), back = t.redo && !t.pts.length;
+  $("#undoTop").firstChild.nodeValue = back ? "Undo remeasure " : "Undo last point "; $("#undo").textContent = back ? "Undo" : "Undo point";
   $("#undoTop").disabled = !can; $("#undo").disabled = !can;
 }
 
@@ -1033,10 +1215,7 @@ function renderPanel(){
   $("#addTree").disabled = !p || sn < 2 || tn < 2;
   renderChips(p);
 
-  [["#fTree", "name"], ["#fBlock", "block"], ["#fRow", "row"]].forEach(([sel, key]) => {
-    const el = $(sel);
-    if(document.activeElement !== el) el.value = treeField(p, t, key);
-  });
+  state.fields.forEach(({ key }) => { if(document.activeElement !== boxes[key]) boxes[key].value = treeField(p, t, key); });
   const warn = $("#warn"), hu = state.heightUnit;
   $("#hval").innerHTML = (m ? heightParts(m.h, m.err, hu) : [["–", hu === "ftin" ? "ft" : hu]]).map(([n, u]) => `<span class="val">${n}</span><span class="unit">${u}</span>`).join(" ");
   if(m){
@@ -1044,9 +1223,12 @@ function renderPanel(){
     if(m.err / m.h > 0.03) sub += " Zoom in and drag the points to tighten this.";
     if(isDirty(p, t)) sub += " Changed since it was saved.";
     $("#hsub").innerHTML = sub;
+  }else if(t && t.redo && sn === 2){
+    $("#hsub").textContent = `Remeasuring ${treeName(p, t)}: ${tn ? "now click its top." : "click its base, then its top. Undo puts the old points back."}${t.savedId ? " The saved height stays as it is until you save again." : ""}`;
   }else{
     $("#hsub").textContent = p ? `Mark the stick and the ${w.thing} to get a height.` : "Add photos to start measuring.";
   }
+  $("#redoBtn").hidden = tn < 2; $("#keepOld").hidden = !t || !t.redo;
   if(m && m.stickPx < 80){
     warn.hidden = false;
     warn.textContent = `The stick spans only ${Math.round(m.stickPx)} pixels in this photo, so small placement errors get multiplied. Treat these heights as rough.`;
@@ -1056,7 +1238,7 @@ function renderPanel(){
   $("#saveNext").textContent = nextPending() >= 0 ? "Save and next photo" : "Save tree";
   $("#removeTree").hidden = !p || p.trees.length < 2;
   if(!t || $("#removeTree").dataset.tid !== t.id) disarm($("#removeTree"));
-  $("#deadBtn").disabled = !$("#fTree").value.trim();
+  $("#deadBtn").disabled = !boxes.name.value.trim();
   $("#saveSession").disabled = !state.saved.length && !Object.keys(state.marks).length && !state.photos.some(q => !q.example && q.stick.length);
   renderHint();
   persistSoon();
@@ -1073,15 +1255,17 @@ function renderSaved(){
     if(editingId === s.id){ ul.appendChild(editForm(li, s)); return; }
     const nm = document.createElement("button"); nm.type = "button"; nm.className = "nm"; nm.title = s.name;
     nm.textContent = s.name;
-    const loc = [s.block ? `${w.groupLabel} ${s.block}` : "", s.row ? `${w.rowLabel} ${s.row}` : ""].filter(Boolean).join(", ");
+    const loc = state.fields.slice(1).filter(f => s[f.key]).map(f => `${label(f)} ${s[f.key]}`).join(", ");
     if(loc){ const mt = document.createElement("span"); mt.className = "meta"; mt.textContent = loc; nm.appendChild(mt); }
-    nm.addEventListener("click", () => {
+    /* Go to the sample on its photo, first doing `then` to it; or say why that can't be done. */
+    const find = then => {
       for(let i = 0; i < state.photos.length; i++){
         const j = state.photos[i].trees.findIndex(t => t.savedId === s.id);
-        if(j >= 0){ state.photos[i].ti = j; select(i); return; }
+        if(j >= 0){ state.photos[i].ti = j; if(then) then(state.photos[i], state.photos[i].trees[j]); select(i); return; }
       }
       notify(s.dead ? `This ${w.thing} was recorded as ${w.deadText.toLowerCase()}, with no photo.` : s.photo ? `Add ${s.photo} to see its points again.` : "That photo isn't loaded.");
-    });
+    };
+    nm.addEventListener("click", () => find());
     const h = document.createElement("div"); h.className = "h";
     if(s.dead) h.innerHTML = `<span class="dead">${w.deadText}</span><small>No height</small>`;
     else h.innerHTML = `${heightText(s.h, s.err, state.heightUnit)}<small>± ${errText(s.err, state.heightUnit)}, ${heightText(s.h, s.err, HEIGHT_UNITS[state.heightUnit].other)}</small>`;
@@ -1097,15 +1281,22 @@ function renderSaved(){
       state.photos.forEach(p => p.trees.forEach(t => { if(t.savedId === s.id) t.savedId = null; }));
       persist(); renderSaved(); renderStrip(); renderPanel();
     });
+    if(!s.dead){
+      const re = document.createElement("button"); re.type = "button"; re.className = "btn quiet"; re.textContent = "Remeasure";
+      re.setAttribute("aria-label", `Remeasure ${s.name}`);
+      /* On a phone the photo is above the list, so bring it into view */
+      re.addEventListener("click", () => find((p, t) => { remeasure(p, t); $(".stage").scrollIntoView({ block: "nearest" }); }));
+      acts.append(re);
+    }
     acts.append(ed, rm);
     li.append(nm, h, acts); ul.appendChild(li);
   });
 }
 let editingId = null;
-/* Two-step confirm: the first click arms the button, a second click within 4 s carries out the action. */
-function armed(btn, text){
+/* Two-step confirm: the first click arms the button, a second click within 4 s carries out the action. off runs when it's disarmed. */
+function armed(btn, text, off){
   if(btn.dataset.armed === "1"){ disarm(btn); return true; }
-  btn.dataset.armed = "1"; btn.dataset.orig = btn.textContent; btn.textContent = text; btn.classList.add("armed");
+  btn.dataset.armed = "1"; btn.dataset.orig = btn.textContent; btn.textContent = text; btn.classList.add("armed"); btn._off = off;
   btn._armTimer = setTimeout(() => disarm(btn), 4000);
   return false;
 }
@@ -1113,23 +1304,23 @@ function disarm(btn){
   if(btn.dataset.armed !== "1") return;
   clearTimeout(btn._armTimer);
   btn.dataset.armed = ""; btn.textContent = btn.dataset.orig; btn.classList.remove("armed");
+  if(btn._off) btn._off();
 }
 function editForm(li, s){
   li.className = "editing";
   const grid = document.createElement("div"); grid.className = "ids";
   const inputs = {};
   const w = W();
-  [["name", w.idLabel], ["block", w.groupLabel], ["row", w.rowLabel]].forEach(([key, label]) => {
-    const l = document.createElement("label"); l.textContent = label;
-    const i = document.createElement("input"); i.type = "text"; i.autocomplete = "off"; i.value = s[key] || "";
+  state.fields.forEach(f => {
+    const [l, i] = fieldBox(f); i.value = s[f.key] || "";
     i.addEventListener("keydown", e => {
       if(e.key === "Enter"){ e.preventDefault(); commit(); }
       else if(e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); cancel(); }
     });
-    l.appendChild(i); grid.appendChild(l); inputs[key] = i;
+    grid.appendChild(l); inputs[f.key] = i;
   });
   const info = document.createElement("p"); info.className = "edit-info";
-  info.textContent = s.dead ? `${w.deadText}, no height.` : `Height ${heightText(s.h, s.err, state.heightUnit)}. To change the height, click the ${w.thing}'s name and adjust its points.`;
+  info.textContent = s.dead ? `${w.deadText}, no height.` : `Height ${heightText(s.h, s.err, state.heightUnit)}. To change the height, click Cancel, then Remeasure.`;
   const row = document.createElement("div"); row.className = "edit-btns";
   const ok = document.createElement("button"); ok.type = "button"; ok.className = "btn primary"; ok.textContent = "Save changes";
   const no = document.createElement("button"); no.type = "button"; no.className = "btn"; no.textContent = "Cancel";
@@ -1138,9 +1329,11 @@ function editForm(li, s){
   function cancel(){ editingId = null; renderSaved(); }
   function commit(){
     const name = inputs.name.value.trim();
-    if(!name){ notify(`${w.idLabel === "ID" ? "An ID" : "A " + w.idPlaceholder} is required.`); inputs.name.focus(); return; }
-    s.name = name; s.block = inputs.block.value.trim(); s.row = inputs.row.value.trim();
-    state.photos.forEach(p => p.trees.forEach(t => { if(t.savedId === s.id){ t.name = s.name; t.block = s.block; t.row = s.row; } }));
+    if(!name){ notify(`${nameWord().replace(/^./, c => c.toUpperCase())} is required.`); inputs.name.focus(); return; }
+    state.fields.forEach(({ key }) => {
+      s[key] = inputs[key].value.trim();
+      state.photos.forEach(p => p.trees.forEach(t => { if(t.savedId === s.id) t[key] = s[key]; }));
+    });
     editingId = null;
     persist(); renderSaved(); renderStrip(); renderPanel(); draw();
     notify(`Saved changes to ${s.name}.`);
@@ -1152,12 +1345,12 @@ function editForm(li, s){
 }
 function saveTree(then){
   const p = cur(), t = tr(p), m = measureTree(p, t); if(!m) return;
-  const name = $("#fTree").value.trim();
-  if(!name){ notify(`Enter ${W().idLabel === "ID" ? "an ID" : "a " + W().idPlaceholder} before saving.`); $("#fTree").focus(); return; }
-  t.name = name; t.block = $("#fBlock").value.trim(); t.row = $("#fRow").value.trim();
-  state.last_name = t.name; state.last_block = t.block; state.last_row = t.row;
+  const vals = typed();
+  if(!vals.name){ notify(`Enter ${nameWord()} before saving.`); boxes.name.focus(); return; }
+  Object.keys(vals).forEach(k => { t[k] = state["last_" + k] = vals[k]; });
+  delete t.redo;
   /* Besides the height, each saved entry keeps where it came from: the photo, the reference as entered, and the points, in photo pixels. */
-  const entry = { id: t.savedId || uid(), name: t.name, block: t.block, row: t.row, h: m.h, err: m.err, ref: state.ref, stickPx: m.stickPx, treePx: m.treePx, at: new Date().toISOString(),
+  const entry = { id: t.savedId || uid(), ...vals, h: m.h, err: m.err, ref: state.ref, stickPx: m.stickPx, treePx: m.treePx, at: new Date().toISOString(),
     refVal: state.refVal, refUnit: state.refUnit, photo: p.fname, taken: p.taken != null ? p.taken : null, takenSrc: p.takenSrc || null,
     imgW: p.img.naturalWidth, imgH: p.img.naturalHeight, stick: p.stick.map(ptCopy), pts: t.pts.map(ptCopy), version: VERSION };
   const i = state.saved.findIndex(s => s.id === entry.id);
@@ -1186,11 +1379,10 @@ function heightCells(s, unit){
 }
 function rows(){
   const w = W();
-  const out = [[w.idLabel, w.groupLabel, w.rowLabel, "Height_m", "Height_ft", "Error_m", "Height", "Error", "Height_unit", "Status", "Photo", "Photo_taken", "Photo_time_source",
-    "Reference", "Reference_unit", "Reference_m", "Stick_px", w.csvPx, "Saved_at", "quickmeasure_version"]];
+  const out = [[...state.fields.map(f => labelIn(f, w)), ...csvColumns(w.csvPx)]];
   state.saved.forEach(s => {
     const meas = !s.dead;
-    out.push([s.name, s.block || "", s.row || "",
+    out.push([...state.fields.map(f => s[f.key] || ""),
       ...(meas ? heightCells(s, state.heightUnit) : ["", "", "", "", "", ""]),
       meas ? "measured" : w.deadStatus,
       s.photo || "", meas ? wallClock(s.taken) : "", meas && s.takenSrc ? (s.takenSrc === "exif" ? "camera" : "file_date") : "",
@@ -1222,7 +1414,7 @@ $("#dlBtn").addEventListener("click", () => {
 function sessionData(){
   syncMarks();
   return { app: APP, format: 1, version: VERSION, saved_at: new Date().toISOString(), mode: state.mode,
-    reference: { value: state.refVal, unit: state.refUnit, metres: state.ref }, height_unit: state.heightUnit,
+    reference: { value: state.refVal, unit: state.refUnit, metres: state.ref }, height_unit: state.heightUnit, fields: state.fields,
     note: "Points are in photo pixels from the top-left corner. e is the placement uncertainty of each point in pixels. Add the same photos again to see them.",
     saved: state.saved, photos: state.marks };
 }
@@ -1255,6 +1447,7 @@ function openSession(d){
   if(UNITS[r.unit] && typeof r.value === "number" && r.value > 0) setRef(r.value, r.unit);
   else if(typeof r.metres === "number" && r.metres > 0) setRef(r.metres, "m");
   state.heightUnit = heightUnitOr(d.height_unit);
+  state.fields = readFields(d.fields);
   state.photos.forEach(p => {
     const m = state.marks[photoKey(p)];
     if(m) applyMark(p, m);
@@ -1297,16 +1490,19 @@ viewer.addEventListener("drop", e => { if(e.dataTransfer && e.dataTransfer.files
 const centerZoom = f => zoomAt(cv.clientWidth / 2, cv.clientHeight / 2, f);
 $("#zIn").addEventListener("click", () => centerZoom(1.5));
 $("#zOut").addEventListener("click", () => centerZoom(1 / 1.5));
-$("#zFit").addEventListener("click", () => { const p = cur(); if(p){ fit(p); draw(); } });
+/* The button turns itself off here, so it gives up the focus first: some browsers ignore keys while a disabled button has it. */
+function resetZoom(){ const p = cur(); if(p){ $("#zFit").blur(); fit(p); draw(); } }
+$("#zFit").addEventListener("click", resetZoom);
 function canUndo(p){
   if(!p) return false;
   const t = tr(p);
-  return t.pts.length > 0 || (p.trees.length > 1 && !t.savedId) || (p.trees.length === 1 && p.stick.length > 0);
+  return t.pts.length > 0 || !!t.redo || (p.trees.length > 1 && !t.savedId) || (p.trees.length === 1 && p.stick.length > 0);
 }
 function undo(){
   const p = cur(); if(!canUndo(p)) return;
   const t = tr(p);
   if(t.pts.length) t.pts.pop();
+  else if(t.redo){ keepOld(); return; }
   else if(p.trees.length > 1 && !t.savedId) removeTree(p, p.ti);
   else p.stick.pop();
   if(mode === "drag"){ mode = "none"; drag = null; }
@@ -1318,16 +1514,19 @@ $("#undoTop").addEventListener("click", undo);
 document.querySelectorAll("#sortBy button").forEach(b => b.addEventListener("click", () => setSort(b.dataset.sort)));
 $("#clear").addEventListener("click", () => { const p = cur(); if(p){ tr(p).pts = []; renderPanel(); draw(); } });
 $("#addTree").addEventListener("click", newTree);
+$("#redoBtn").addEventListener("click", () => { const p = cur(); if(p){ remeasure(p, tr(p)); renderPanel(); draw(); } });
+$("#keepOld").addEventListener("click", keepOld);
+$("#editCats").addEventListener("click", () => showCats(true));
 $("#saveAdd").addEventListener("click", () => saveTree("add"));
 $("#saveNext").addEventListener("click", () => saveTree("next"));
 $("#deadBtn").addEventListener("click", () => {
-  const name = $("#fTree").value.trim();
-  if(!name){ notify(`Enter ${W().idLabel === "ID" ? "an ID" : "a " + W().idPlaceholder} first.`); $("#fTree").focus(); return; }
-  const block = $("#fBlock").value.trim(), row = $("#fRow").value.trim();
-  state.saved.push({ id: uid(), name, block, row, h: null, err: null, dead: true, ref: null, stickPx: null, treePx: null, at: new Date().toISOString(), version: VERSION });
-  state.last_name = name; state.last_block = block; state.last_row = row;
+  const vals = typed(), name = vals.name;
+  if(!name){ notify(`Enter ${nameWord()} first.`); boxes.name.focus(); return; }
+  state.saved.push({ id: uid(), ...vals, h: null, err: null, dead: true, ref: null, stickPx: null, treePx: null, at: new Date().toISOString(), version: VERSION });
+  Object.keys(vals).forEach(k => { state["last_" + k] = vals[k]; });
+  /* What was typed belonged to that record, so the sample on the photo goes back to its own values */
   const p = cur();
-  if(p){ const t = tr(p); if(!t.savedId) t.name = null; t.block = null; t.row = null; }
+  if(p){ const t = tr(p), s = t.savedId && state.saved.find(x => x.id === t.savedId); Object.assign(t, fieldValues(s || {}, s ? "" : null)); }
   else state.draft = {};
   persist(); renderSaved(); renderPanel(); draw();
   notify(`Recorded ${name} as ${W().deadText.toLowerCase()}.`);
@@ -1338,15 +1537,6 @@ $("#removeTree").addEventListener("click", () => {
   const btn = $("#removeTree");
   if(t.savedId){ btn.dataset.tid = t.id; if(!armed(btn, "Click again to remove it and its saved height")) return; }
   removeTree(p, p.ti); renderStrip(); renderPanel(); draw();
-});
-[["#fTree", "name"], ["#fBlock", "block"], ["#fRow", "row"]].forEach(([sel, key]) => {
-  const el = $(sel);
-  el.addEventListener("keydown", e => { if(e.key === "Enter") saveTree("add"); });
-  el.addEventListener("input", () => {
-    const p = cur();
-    if(p){ tr(p)[key] = el.value; renderChips(p); draw(); } else state.draft[key] = el.value;
-    if(key === "name") $("#deadBtn").disabled = !el.value.trim();
-  });
 });
 $("#ref").addEventListener("input", e => {
   const v = parseFloat(e.target.value);
@@ -1438,7 +1628,7 @@ window.addEventListener("keydown", e => {
   if(e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key;
   if(k === "Escape" || k === "z" || k === "Z" || k === "Backspace"){ e.preventDefault(); undo(); }
-  else if(k === "f" || k === "F"){ const p = cur(); if(p){ fit(p); draw(); } }
+  else if(k === "f" || k === "F" || k === "0"){ resetZoom(); }
   else if(k === "a" || k === "A"){ newTree(); }
   else if(k === "+" || k === "="){ centerZoom(1.5); }
   else if(k === "-" || k === "_"){ centerZoom(1 / 1.5); }

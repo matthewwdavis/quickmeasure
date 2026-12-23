@@ -103,16 +103,74 @@ assert.match(app, /"Height_m", "Height_ft", "Error_m", "Height", "Error", "Heigh
 for (const u of [undefined, null, "", "furlong", "toString", 3]) assert.equal(units.heightUnitOr(u), "m");
 assert.equal(units.heightUnitOr("ftin"), "ftin");
 
-// 3. The example drawing inside the page is the same as examples/example_tree.svg
+// 3. Fields: the name, then the categories. `page` runs the page's own CSV and session-reading code on a state given here.
+const fieldNames = ["readFields", "checkName", "treeField", "heightCells", "wallClock", "rows", "toCSV"];
+const page = new Function("state", `const FT = ${app.match(/\bFT = ([\d.]+)/)[1]}, VERSION = "test";
+  ${["UNITS", "HEIGHT_UNITS", "WORDS", "W", "FIELD_WORDS", "labelIn", "cleanName", "csvColumns", "num"].map(constant).join("\n")}
+  ${fieldNames.map(n => extract(app, n)).join("\n")}
+  return { WORDS, ${fieldNames.join(", ")} };`);
+const usual = () => [{ key: "name", label: "" }, { key: "block", label: "" }, { key: "row", label: "" }];
+// An entry as versions 1.0.0 and 1.1.0 before categories saved it
+const old = { id: "a1", name: "p1", block: "3", row: "7, north", h: 5.4, err: 0.03, ref: 3, refVal: 3, refUnit: "m", stickPx: 375, treePx: 675,
+  photo: "a.jpg", taken: Date.UTC(2026, 9, 5, 12), takenSrc: "exif", at: "2026-10-05T12:00:00.000Z", version: "1.0.0" };
+const make = (over = {}) => { const st = { mode: "tree", heightUnit: "m", saved: [old], draft: {}, fields: usual(), ...over }; return { st, ...page(st) }; };
+const header = p => p.toCSV().split("\n")[0];
+
+// With nothing changed the header is, byte for byte, the one R scripts already read
+const fixed = "Height_m,Height_ft,Error_m,Height,Error,Height_unit,Status,Photo,Photo_taken,Photo_time_source,Reference,Reference_unit,Reference_m,Stick_px";
+assert.equal(header(make()), `Tree,Block,Row,${fixed},Tree_px,Saved_at,quickmeasure_version`);
+assert.equal(header(make({ mode: "object" })), `ID,Group,Row,${fixed},Object_px,Saved_at,quickmeasure_version`);
+const tail = "5.4000,17.717,0.0300,5.4000,0.0300,m,measured,a.jpg,2026-10-05 12:00:00,camera,3,m,3.0000,375.0,675.0,2026-10-05T12:00:00.000Z,1.0.0";
+assert.equal(make().toCSV().split("\n")[1], `p1,3,"7, north",${tail}`);
+
+// Name field renamed, Row removed, a category added: the same columns in both modes, apart from Block, which wasn't renamed
+const custom = [{ key: "name", label: "Plant" }, { key: "block", label: "" }, { key: "cat_ab12", label: "Genotype, line" }];
+const own = make({ fields: custom, saved: [{ ...old, cat_ab12: "WT" }, { id: "b", name: "p2", dead: true, h: null, at: "x", version: "y" }] });
+assert.equal(header(own), `Plant,Block,"Genotype, line",${fixed},Tree_px,Saved_at,quickmeasure_version`);
+assert.equal(own.toCSV().split("\n")[1], `p1,3,WT,${tail}`);
+assert.equal(own.toCSV().split("\n")[2], `p2,,,,,,,,,dead_or_removed,,,,,,,,,x,y`);
+assert.equal(header(make({ fields: custom, mode: "object" })), `Plant,Group,"Genotype, line",${fixed},Object_px,Saved_at,quickmeasure_version`);
+
+// Names that can and can't be used
+const { checkName, readFields, WORDS } = make();
+const check = (name, key = "", fields = usual(), mode = "tree") => checkName(name, key, fields, WORDS[mode]);
+assert.deepEqual(check("Genotype"), { label: "Genotype" });
+assert.deepEqual(check("Plot", "block"), { label: "Plot" });
+assert.deepEqual(check("block", "block"), { label: "block" });                        // its own name in other letters
+assert.deepEqual(check("Block", "block", [usual()[0], { key: "block", label: "Plot" }]), { label: "" }); // back to following the mode
+assert.deepEqual(check("Block", "block", usual(), "object"), { label: "Block" });     // the other mode's word is a name of its own
+assert.deepEqual(check("Block", "block", [...usual(), { key: "cat_a", label: "Group" }]), { label: "Block" });
+for (const name of ["", "Tree", "tree", "ROW", "Height_m", "height_M", "Height", "Status", "Tree_px", "Object_px", "Photo", "quickmeasure_version", ...fixed.split(",")])
+  assert.ok(check(name).problem, `${name} should be refused`);
+assert.match(check("row", "block").problem, /already in use/);
+assert.match(check("Group").problem, /what Block is called when measuring objects/);
+assert.match(check("Tree", "", usual(), "object").problem, /what ID is called when measuring trees/);
+
+// Stored fields: none in older data, kept as they are in newer data, and made usable if a file was changed by hand
+assert.deepEqual(readFields(undefined), usual());
+assert.deepEqual(readFields(usual()), usual());
+assert.deepEqual(readFields(custom), custom);
+assert.deepEqual(readFields([{ key: "name", label: "" }]), [{ key: "name", label: "" }]);
+assert.deepEqual(readFields([{ key: "block", label: "Block" }]), [{ key: "name", label: "" }, { key: "block", label: "Block" }]);
+assert.deepEqual(readFields([null, { key: "h", label: "x" }, { key: "__proto__", label: "x" }, { key: "cat_a", label: " A  b " }, { key: "cat_a", label: "C" }, { key: "cat_b", label: "a B" }, { key: "cat_c" }, { key: "row", label: 5 }]),
+  [{ key: "name", label: "" }, { key: "cat_a", label: "A b" }, { key: "cat_b", label: "Category 2" }, { key: "cat_c", label: "Category 3" }, { key: "row", label: "" }]);
+
+// A new sample starts with the last values used; a saved one shows only its own, also in a category added later
+const carry = make({ fields: custom, last_block: "9", last_cat_ab12: "mut" });
+assert.equal(carry.treeField({}, {}, "cat_ab12"), "mut");
+assert.equal(carry.treeField({}, { savedId: "a1" }, "cat_ab12"), "");
+assert.equal(carry.treeField({}, { savedId: "a1", block: null }, "block"), "3");
+
+// 4. The example drawing inside the page is the same as examples/example_tree.svg
 const svg = readFileSync("examples/example_tree.svg", "utf8").replace(/\n$/, "");
 const inPage = app.match(/const EXAMPLE_SVG = `([\s\S]*?)`;/)[1];
 assert.equal(inPage, svg, "the example drawing in index.html is out of date: run python3 tools/embed_assets.py");
 
-// 4. The version is the same in the app and in CITATION.cff. Between releases the app can be ahead: CITATION.cff then still
+// 5. The version is the same in the app and in CITATION.cff. Between releases the app can be ahead: CITATION.cff then still
 //    describes the last release, and CHANGELOG.md must list the app's version as unreleased.
 const version = app.match(/const VERSION = "([^"]+)"/)[1];
 const cff = readFileSync("CITATION.cff", "utf8").match(/^version: "?([^"\n]+)"?$/m)[1];
 const unreleased = readFileSync("CHANGELOG.md", "utf8").includes(`## ${version} (unreleased)\n`);
 if (!unreleased) assert.equal(cff, version, "CITATION.cff and index.html give different versions");
 
-console.log(`ok: ${checked} heights identical to the 2026-10-05 version; height units and CSV cells as expected; example drawing in step; version ${version}${unreleased ? ` (unreleased; CITATION.cff has ${cff})` : " in step"}`);
+console.log(`ok: ${checked} heights identical to the 2026-10-05 version; height units, categories and CSV as expected; example drawing in step; version ${version}${unreleased ? ` (unreleased; CITATION.cff has ${cff})` : " in step"}`);
